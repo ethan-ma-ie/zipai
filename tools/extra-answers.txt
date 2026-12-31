@@ -1,0 +1,35 @@
+# 人工挑選的額外謎底。每個字屬於它上面最近的 [分級]，會蓋過 build-words.mjs 的自動分級。
+# 改完後重新執行 tools/build-words.mjs（用法寫在那支檔案開頭）。
+
+[easy]
+going being doing using dying lying tying later lower older worse worst women teeth geese safer
+given taken known shown grown drawn eaten found bound built began begun broke chose drove drank drunk
+fried dried baked mixed fixed meant dealt spent spoke stole stood stuck slept swept swung threw tried wrote shook shone risen froze flown woken
+sushi bagel pixel combo patio hippo ninja llama koala cobra gecko kebab kayak igloo intro itchy comfy donut latte mocha gamer anime manga micro
+mango bunny teddy karma timer jumbo tango daisy hairy raven otter vegan bison gravy tummy leafy bumpy misty nutty jazzy fishy funky furry salsa sauna
+
+[normal]
+afire amply ashen aunty arbor atoll batty beady beefy beryl bleat bloat blimp booty bossy bravo briar brine caddy cagey campy celeb chemo chewy chimp chive chomp chute
+cinch clack clang clank clink cluck coder conch corgi cress crimp crepe cumin cuppa curvy cushy cutie debug decaf decal dicey dingo dinky diode ditto divan doggy dotty dowel downy droid drool dryly dumpy dunce
+ebony edify egret elope ember emote ether faker feint fetal filer filet filmy fixer fizzy flaky flier flyby foamy folio fryer futon gamma gassy gauze geeky genie ghoul gizmo glitz gnash godly goofy gooey gourd grail grime grimy grump guava gummy gusty gutsy
+hanky harem hater heist helix heron hiker homey hubby humus hutch hyena icily ingot inlay inset ionic islet jiffy joust jumpy karat kiddo kitty ladle lanky larch latex leach lefty leggy lemur leper lingo liven lolly loopy lotto lymph
+macaw macho mamma matte meaty melee midge minty mitre modal mommy moped morph mossy moult mucky mumps mushy musky nacho nerdy nervy nifty oaken octet offal olden oldie omega owlet pager pansy parch peeve pence peony peppy pesto picky piggy pinky pixie polyp pooch potty promo prong prude pudgy puffy pushy putty
+quasi ravel rearm recap rehab remix rerun retch retry riser ritzy roomy rumba rupee sable saggy samba sassy saucy saver scaly scamp scoot scram sepia serif servo shrew shyly sigma sitar sleet slink slosh slush slyly smock snoop snout soapy sonar sooty soupy splat steed stork suave swoon synth
+tabby taffy tapir tarot tawny teary teeny testy tiara tibia tipsy tonal topaz trike trill troll tubby tuner tweak tweet udder ultra uncut unlit unmet unzip upend valet viper visor vixen vocab voila waxen weepy whirr wiper wonky woody woozy wordy wryly yodel yucky zesty zippy zonal
+
+[hard]
+abase abash abbot adder addle adieu adobo aerie agate agave aggro agora ahold aioli aleph aloha ambit amigo amity amour anion anise antsy aorta apace apnea argon argot artsy aspic aster astir avian
+baddy bairn baize balsa barmy basal basso batik baulk bayou bebop begat belay belle bento besot betel bevel bezel bidet bight bijou bilge biome biota biped blase bling bloop boggy bolus bongo bonny booby boozy borax boron boson bosun brawn bream brier briny brogue burka burro bursa butte bylaw byway
+cacao cadge cairn calla calve calyx canna capon carob carom catty cavil chard chary cheep chert chock chuff chump cilia civet cleat clime clomp clunk codex codon colic comer conga conic copra copse corky coven covey cowry coyly crape creel creme crick crier crock croft crone croup cruet cubit cycad
+dacha daffy dally davit deify deism deist deuce dhoti dinar dirge dishy ditzy divot dopey doula dower dowse dozer drake drear dreck droit dross dryad ducal ducat ducky durum dweeb
+eared eclat edema eider elate elfin elide emcee emery epoxy ethyl expat faddy fakir fatwa fecal femur ferny fjord flack floss fluky flume fogey folic folky forex fount fovea frizz frump fugue fungo fusty
+gabby gable gator gauzy gawky gecko gelid geode gesso girly glyph gofer golem golly goner goopy gorse grebe griot grist groat grout guano gulag gumbo gunky guppy gushy gyrus
+haiku halal henna hertz hoary hokey hokum holey homie hooch hoppy horsy huffy humph hunky hydra hydro hyoid hyrax ichor ileum incus infix jokey joist joule jowly junky junta kanji kapok kappa kaput kazoo kefir ketch kinda klutz kooky krill krone kudzu kulak
+laird latke layup lemma lexis liana libra liege lifer litho loach loamy loess loris lossy loupe lucre lupin lupus lysis malty mamba mambo mange mangy manna manse matey mealy meson mezzo miaow minim modus monad mooch moony moray morel mosey motet mufti mylar mynah myrrh
+nabob natty navvy newel newsy ninny nippy nitro nobly nodal nonce nubby ochre odium okapi oomph ovoid ovule oxbow
+padre palmy palsy panto pasha passe pasty patsy peaky peaty penne petit phial phlox phyla pilaf pinna pinto pipit piton pitta plait plier plonk plunk podgy pokey prawn primp prion prole pulpy pukka punky pupae pupal
+quaff quiff quoit raita rajah rangy rater ratty rebus recon redox reeve relit renal resit ricin riven rondo roust rower rumen runic runty
+sahib sappy satay satyr scarp scone scree scrim scrip scull sebum sedum segue sepal serge sheik shoat shoji shush sigil silty sisal skein skink skint skive slake snafu snaky snick snook snoot snuck softy sonny sooth soppy spiel spiff spoor sprat sprog spume squab squib stagy stela stent stile stoat stoma stoup strep strop stupa sudsy sumac supra sutra swain swale swami swash swath sylph
+tabla taiga talky talus tansy tarry taupe tepee tetra thane theta thine throe thrum thunk tilde tiler tilth tinny tithe tizzy toady toddy toile toque torte torus tress trice tripe troth trope tryst tubal tulle tuple tutti tween twerp twill
+umber umbel umbra uncap unfed unwed usury uvula vapid vaunt venal verso vetch vireo vocab
+wacko wader waspy weald weedy welly wheal whelk whelp whorl wooly wormy wrack xenon xylem yokel yucca zingy zloty zoned

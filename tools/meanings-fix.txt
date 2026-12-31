@@ -1,0 +1,365 @@
+# 人工校訂的中文釋義，會蓋過 ECDICT 的內容。格式：單字、一個空格、釋義。
+# 用在字典沒有寫、寫錯，或只收了冷門意思的字。改完後重新執行 tools/build-words.mjs。
+using v. 使用（use 的現在分詞）
+tying v. 綁、繫（tie 的現在分詞）
+women n. 女人（woman 的複數）
+teeth n. 牙齒（tooth 的複數）
+taken v. 拿、帶走（take 的過去分詞）
+shown v. 展示（show 的過去分詞）
+eaten v. 吃（eat 的過去分詞）
+built v. 建造（build 的過去式）
+began v. 開始（begin 的過去式）
+begun v. 開始（begin 的過去分詞）
+drank v. 喝（drink 的過去式）
+meant v. 意思是（mean 的過去式）
+dealt v. 處理、發牌（deal 的過去式）
+stood v. 站（stand 的過去式）
+stuck adj. 卡住的　v. 黏住（stick 的過去式）
+slept v. 睡（sleep 的過去式）
+swept v. 掃（sweep 的過去式）
+swung v. 搖擺（swing 的過去式）
+threw v. 丟（throw 的過去式）
+wrote v. 寫（write 的過去式）
+shook v. 搖動（shake 的過去式）
+shone v. 發光（shine 的過去式）
+froze v. 結冰（freeze 的過去式）
+flown v. 飛（fly 的過去分詞）
+woken v. 醒來（wake 的過去分詞）
+chose v. 選擇（choose 的過去式）
+drove v. 開車（drive 的過去式）
+found v. 找到（find 的過去式）、建立
+bound adj. 必定的、受約束的　v. 綑綁（bind 的過去式）
+broke adj. 沒錢的　v. 打破（break 的過去式）
+spoke v. 說話（speak 的過去式）　n. 輪輻
+stole v. 偷（steal 的過去式）　n. 披肩
+tried v. 嘗試（try 的過去式）
+spent v. 花費（spend 的過去式）　adj. 用盡的
+drawn v. 畫、拉（draw 的過去分詞）
+grown adj. 長大的　v. 成長（grow 的過去分詞）
+risen v. 上升（rise 的過去分詞）
+given v. 給（give 的過去分詞）　adj. 特定的
+being n. 存在、生物
+going n. 離去、進展　v. 去（go 的現在分詞）
+older adj. 較老的、年長的
+snuck v. 偷溜（sneak 的過去式）
+begat v. 生（子）、引起（beget 的過去式）
+relit v. 重新點燃（relight 的過去式）
+riven adj. 撕裂的、分裂的
+patio n. 露台、中庭
+donut n. 甜甜圈
+anime n. 日本動畫
+micro adj. 微小的、微型的
+gamma n. 希臘字母第三個字（γ）、伽瑪
+grail n. 聖杯、夢寐以求的東西
+macho adj. 大男人的、逞陽剛的
+morph v. 變形、漸變
+octet n. 八重奏、八人一組
+pager n. 呼叫器、BB Call
+pence n. 便士（penny 的複數）
+rupee n. 盧比（印度等國貨幣）
+sigma n. 希臘字母第十八個字（σ）
+vocab n. 字彙、詞彙量
+yodel v. 用約德爾唱法唱歌　n. 約德爾調
+betel n. 荖葉、蒟醬
+bezel n. 錶圈、螢幕邊框
+cilia n. 纖毛、睫毛
+dinar n. 第納爾（中東等國貨幣）
+doula n. 陪產員、導樂
+drear adj. 陰鬱的、沉悶的
+ducat n. 達克特（歐洲古金幣）
+ethyl n. 乙基
+folic adj. 葉酸的
+forex n. 外匯
+glyph n. 字形、象形符號
+griot n. 西非說唱藝人
+gulag n. 古拉格、勞改營
+gunky adj. 油膩黏稠的
+halal adj. 清真的　n. 清真食品
+kanji n. 日文漢字
+kefir n. 克菲爾發酵乳
+layup n. 上籃
+lossy adj. 有損的（壓縮）
+loupe n. 小型放大鏡
+modus n. 方法、方式
+mylar n. 聚酯薄膜
+ovule n. 胚珠、小卵
+petit adj. 小的、次要的
+pupae n. 蛹（pupa 的複數）
+raita n. 印度優格醬
+satay n. 沙嗲
+shoji n. 日式紙拉門
+sisal n. 劍麻、瓊麻
+spiff v. 打扮、弄整齊
+sprog n. 小孩、新兵
+stent n. 血管支架
+sumac n. 漆樹、鹽膚木
+thunk n. 悶響、咚的一聲
+tween n. 十歲左右的孩子
+sushi n. 壽司
+bagel n. 貝果
+combo n. 套餐、組合、連續技
+ninja n. 忍者
+llama n. 大羊駝
+koala n. 無尾熊
+kebab n. 烤肉串
+kayak n. 獨木舟、皮艇
+igloo n. 冰屋
+itchy adj. 癢的
+latte n. 拿鐵
+mocha n. 摩卡咖啡
+gamer n. 玩家
+teddy n. 泰迪熊
+timer n. 計時器
+jumbo adj. 特大號的
+daisy n. 雛菊
+raven n. 渡鴉　adj. 烏黑的
+vegan n. 純素者　adj. 純素的
+nutty adj. 堅果味的、古怪的
+fishy adj. 可疑的、有魚腥味的
+funky adj. 時髦有型的、節奏感強的、有怪味的
+salsa n. 莎莎醬、騷莎舞
+misty adj. 有霧的、朦朧的
+chute n. 滑道、斜槽、降落傘
+cinch n. 輕而易舉的事
+coder n. 寫程式的人
+corgi n. 柯基犬
+cress n. 水芹
+crimp v. 使捲曲、壓出皺褶
+crepe n. 可麗餅、縐紗
+cumin n. 孜然
+cutie n. 可愛的人
+debug v. 除錯
+decal n. 貼紙、轉印貼花
+divan n. 無靠背長沙發
+doggy n. 小狗
+droid n. 機器人
+drool v. 流口水　n. 口水
+dryly adv. 冷冷地、乾巴巴地
+emote v. 誇張地表露感情　n. 表情動作
+faker n. 騙子、冒充者
+filer n. 歸檔者、申報人
+filet n. 魚片、肉片
+fixer n. 修理者、疏通關係的人
+fizzy adj. 起泡的、有氣的
+flyby n. 飛越、近天體探測飛行
+fryer n. 油炸鍋、氣炸鍋
+geeky adj. 宅的、對科技著迷的
+nerdy adj. 書呆子氣的
+genie n. 精靈、燈神
+gooey adj. 黏糊糊的
+hanky n. 手帕
+harem n. 後宮
+hater n. 酸民、仇視者
+heist n. 搶劫、竊案
+homey adj. 像家一樣舒適的
+hutch n. 兔籠、小櫥櫃
+hyena n. 鬣狗
+ionic adj. 離子的
+jumpy adj. 緊張不安的
+karat n. 克拉、開（金的純度）
+kiddo n. 小朋友、小子
+lolly n. 棒棒糖
+lotto n. 樂透
+mamma n. 媽媽
+matte adj. 霧面的、不反光的
+mitre n. 主教冠、斜接
+mucky adj. 髒兮兮的
+mumps n. 腮腺炎
+mushy adj. 糊狀的、感傷肉麻的
+nacho n. 墨西哥玉米片
+nifty adj. 俏皮的、精巧實用的
+offal n. 內臟、下水
+omega n. 希臘字母最後一個字（Ω）、終結
+oldie n. 老歌、老東西
+pansy n. 三色堇
+peeve n. 令人惱火的事　v. 惹惱
+pesto n. 青醬
+pinky n. 小指　adj. 帶粉紅色的
+potty n. 兒童便盆　adj. 瘋癲的
+promo n. 宣傳片、促銷
+pushy adj. 咄咄逼人的、愛出風頭的
+ravel v. 解開、使糾結
+recap v. 重點回顧　n. 摘要
+rehab n. 復健、戒癮治療
+remix n. 混音版　v. 重新混音
+rerun n. 重播　v. 重播、重跑
+riser n. 起床的人、樓梯豎板
+saver n. 存錢的人、節省的東西
+sassy adj. 俏皮大膽的、頂嘴的
+scamp n. 小淘氣
+scram v. 快滾、走開
+sepia n. 深褐色
+servo n. 伺服馬達、伺服系統
+shrew n. 鼩鼱、潑婦
+sitar n. 西塔琴
+slink v. 躡手躡腳地走
+slosh v. 潑濺、晃盪
+slush n. 半融的雪、雪泥
+snoop v. 窺探　n. 愛打聽的人
+splat n. 啪嗒聲
+steed n. 坐騎、駿馬
+suave adj. 溫文儒雅的
+swoon v. 昏倒、神魂顛倒
+tabby n. 虎斑貓
+taffy n. 太妃糖
+tarot n. 塔羅牌
+topaz n. 黃玉、托帕石
+troll n. 山怪、網路酸民　v. 引戰
+tubby adj. 矮胖的
+tuner n. 調音器、調諧器
+tweak v. 微調、擰　n. 小調整
+tweet n. 推文、啾啾聲　v. 發推文、啾啾叫
+udder n. （牛羊的）乳房
+unmet adj. 未滿足的
+voila int. 瞧、就這樣
+waxen adj. 蠟的、蒼白的
+wiper n. 雨刷、擦拭用具
+wryly adv. 苦笑地、嘲諷地
+zesty adj. 香辣開胃的、有勁的
+zonal adj. 區域的、地帶的
+aggro n. 尋釁鬧事、（遊戲）仇恨值
+agora n. 古希臘的廣場、市集
+ahold n. 抓住、聯繫上
+aioli n. 蒜味美乃滋
+aloha int. 你好、再見（夏威夷語）
+amour n. 戀情、風流韻事
+barmy adj. 傻乎乎的、瘋癲的
+bayou n. 沼澤河灣
+bento n. 便當
+bidet n. 坐浴盆、免治馬桶
+bling n. 閃亮的珠寶首飾
+bloop n. 滑稽的失誤、嗶噗聲
+bongo n. 邦哥鼓
+bream n. 鯛魚
+burka n. 布卡罩袍
+carom n. 撞球連撞　v. 碰撞後彈開
+catty adj. 說話刻薄的、像貓的
+chard n. 甜菜、莙薘菜
+chuff v. 噗噗作響
+chump n. 傻瓜、冤大頭
+cleat n. 鞋釘、繫繩栓
+comer n. 來者、有前途的人
+conga n. 康加舞、康加鼓
+corky adj. 有軟木塞味的
+creme n. 鮮奶油、乳霜
+croup n. 哮吼（喉炎）、馬臀
+cubit n. 腕尺（古代長度單位）
+cycad n. 蘇鐵
+daffy adj. 傻氣的、瘋癲的
+dopey adj. 呆呆的、昏沉的
+dower n. 寡婦繼承的遺產
+dozer n. 推土機
+drake n. 公鴨
+elide v. 省略（音節）、略去
+expat n. 旅居國外的人
+flack n. 猛烈批評、公關人員
+floss n. 牙線　v. 用牙線潔牙
+folky adj. 民謠風的
+fungo n. 守備練習用的高飛球
+gawky adj. 笨手笨腳的
+gofer n. 跑腿的人
+golem n. 魔像、泥人
+golly int. 天哪
+goopy adj. 黏糊糊的
+grebe n. 鸊鷉（水鳥）
+gumbo n. 秋葵濃湯
+guppy n. 孔雀魚
+haiku n. 俳句
+homie n. 兄弟、哥兒們
+hoppy adj. 啤酒花味重的
+hunky adj. 健壯迷人的
+hydro n. 水力發電
+ichor n. （希臘神話）神的血液
+jokey adj. 愛開玩笑的
+junky adj. 破爛的、劣質的
+krone n. 克朗（丹麥、挪威貨幣）
+libra n. 天秤座
+lifer n. 無期徒刑犯
+mealy adj. 粉狀的、口感粉粉的
+minim n. 二分音符、極小量
+moony adj. 恍神的、做白日夢的
+morel n. 羊肚菌
+mooch v. 閒晃、白吃白喝
+nitro n. 硝化甘油
+panto n. 聖誕童話劇
+pasty adj. 蒼白的　n. 肉餡餅
+peaky adj. 氣色不好的
+penne n. 筆管麵
+phlox n. 福祿考、天藍繡球
+phyla n. 門（生物分類，phylum 的複數）
+piton n. 岩釘
+pitta n. 口袋餅
+plait n. 辮子　v. 編辮子
+plier n. 鉗子
+prion n. 普恩蛋白、變性蛋白
+pukka adj. 道地的、一流的
+punky adj. 龐克風的
+quiff n. 飛機頭
+quoit n. 套圈圈用的環
+rater n. 評分者
+ratty adj. 破爛的、煩躁的
+recon n. 偵察
+rondo n. 迴旋曲
+runic adj. 盧恩文字的
+sappy adj. 肉麻感傷的、多汁的
+satyr n. 薩堤爾、半人半羊神
+scone n. 司康
+scrip n. 代幣券、臨時憑證
+segue v. 順暢銜接、轉場　n. 銜接
+serge n. 嗶嘰布
+skive v. 翹班、翹課
+snafu n. 一團混亂
+snook n. 鋸蓋魚
+softy n. 心軟的人
+soppy adj. 多愁善感的、濕透的
+spoor n. （動物的）足跡
+stela n. 石碑、石柱
+stile n. 跨越圍欄的階梯
+stoma n. 氣孔、造口
+strep n. 鏈球菌
+sutra n. 佛經、經典
+swami n. 印度教導師
+swath n. 一大片、一長條
+sylph n. 苗條女子、氣精靈
+taiga n. 北方針葉林
+talus n. 距骨、岩屑堆
+tetra n. 燈魚、脂鯉
+theta n. 希臘字母第八個字（θ）
+thrum n. 嗡嗡聲　v. 撥弦、低鳴
+tilde n. 波浪號（~）
+tiler n. 貼磁磚的工人
+tinny adj. 聲音尖細的、像錫的
+tizzy n. 慌張、手忙腳亂
+toque n. 廚師帽、毛帽
+torus n. 環面、甜甜圈形
+trice n. 瞬間、一剎那
+tripe n. 牛肚、胡說八道
+twerp n. 討厭鬼
+tuple n. 元組、值組
+uvula n. 懸雍垂、小舌
+wader n. 涉禽、防水長靴
+weald n. 林地、荒野
+welly n. 長筒雨靴
+wheal n. 風疹塊、鞭痕
+whelk n. 蛾螺
+zoned adj. 劃分區域的
+zloty n. 茲羅提（波蘭貨幣）
+hubby n. 老公
+pooch n. 狗狗
+polyp n. 息肉、水螅
+kitty n. 小貓、共同基金
+kazoo n. 卡祖笛
+matey n. 老兄　adj. 友好的
+mommy n. 媽咪
+latke n. 馬鈴薯煎餅
+sauna n. 三溫暖
+campy adj. 矯揉造作的、浮誇搞笑的
+bravo int. 好啊、太棒了　n. 喝采
+bossy adj. 愛指使人的、專橫的
+caddy n. 桿弟、小茶葉罐
+cagey adj. 口風緊的、有戒心的
+celeb n. 名人
+chewy adj. 有嚼勁的
+booty n. 戰利品
+blimp n. 軟式飛船
+dotty adj. 有點瘋癲的、布滿點的
