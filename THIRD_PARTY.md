@@ -1,11 +1,11 @@
-# 使用到的他人作品
+# Third-party work
 
-| 作品 | 用在哪裡 | 授權 |
+| Work | Used for | License |
 | --- | --- | --- |
-| [PeerJS](https://github.com/peers/peerjs) 1.5.5 | `vendor/peerjs.min.js`，WebRTC 連線 | MIT，全文見 `vendor/peerjs.LICENSE` |
-| [ECDICT](https://github.com/skywind3000/ECDICT) | `data/`，可以輸入的字、謎底的挑選與中文釋義（部分釋義經人工改寫） | MIT |
-| [OpenCC-js](https://github.com/nk2028/opencc-js) | 產生字庫時把釋義轉成台灣正體，網頁本身沒有用到 | MIT / Apache-2.0 |
-| [Chiron GoRound TC](https://fonts.google.com/specimen/Chiron+GoRound+TC)、[LXGW WenKai TC](https://fonts.google.com/specimen/LXGW+WenKai+TC)、[Piazzolla](https://fonts.google.com/specimen/Piazzolla) | 字型，由 Google Fonts 載入 | SIL OFL 1.1 |
+| [PeerJS](https://github.com/peers/peerjs) 1.5.5 | `vendor/peerjs.min.js`, WebRTC connections | MIT, full text in `vendor/peerjs.LICENSE` |
+| [ECDICT](https://github.com/skywind3000/ECDICT) | `data/`: accepted guesses, choice of answers, and Chinese meanings (some rewritten by hand) | MIT, full text below |
+| [OpenCC-js](https://github.com/nk2028/opencc-js) | Converting the meanings to Traditional Chinese when the word list is generated; not part of the website | MIT / Apache-2.0 |
+| [Chiron GoRound TC](https://fonts.google.com/specimen/Chiron+GoRound+TC), [LXGW WenKai TC](https://fonts.google.com/specimen/LXGW+WenKai+TC), [Piazzolla](https://fonts.google.com/specimen/Piazzolla) | Fonts, loaded from Google Fonts | SIL OFL 1.1 |
 
 ## ECDICT
 

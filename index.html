@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>字牌：多人猜字</title>
 <meta name="description" content="開一桌、傳房號，跟朋友一起猜五個字母的英文字。猜完馬上下一局，沒有每日限制。">
-<meta property="og:title" content="字牌：來猜字，三缺一">
-<meta property="og:description" content="輸入房號就能入座。同一個字大家一起猜，猜完馬上下一局。">
+<meta property="og:title" content="字牌 Zipai：來猜字，三缺一">
+<meta property="og:description" content="輸入房號就能入座，猜完馬上下一局。Join with a room number and keep guessing, with no daily limit.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#1c3154">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -22,43 +22,44 @@
 
 <main id="home" class="home" hidden>
   <div class="wall wall-top" aria-hidden="true"></div>
+  <button type="button" class="chip lang" id="lang" data-t="other">English</button>
 
   <section class="intro">
-    <h1 class="logo" aria-label="字牌"></h1>
-    <p class="lede">找朋友湊一桌，猜同一個英文字。<br>猜完馬上下一局，想玩幾局都行。</p>
+    <h1 class="logo" aria-label="字牌" data-t-aria-label="name"></h1>
+    <p class="lede" data-t="lede">找朋友湊一桌，猜同一個英文字。<br>猜完馬上下一局，想玩幾局都行。</p>
     <div class="demo" aria-hidden="true"></div>
     <ul class="legend">
-      <li><i data-m="g"></i>位置正確</li>
-      <li><i data-m="y"></i>有這個字母，位置不對</li>
-      <li><i data-m="x"></i>沒有這個字母</li>
+      <li><i data-m="g"></i><span data-t="good">位置正確</span></li>
+      <li><i data-m="y"></i><span data-t="near">有這個字母，位置不對</span></li>
+      <li><i data-m="x"></i><span data-t="none">沒有這個字母</span></li>
     </ul>
   </section>
 
   <form class="sit" id="sit" novalidate>
     <div class="who">
-      <button type="button" class="avatar-pick" id="avatarPick" aria-expanded="false" aria-controls="avatarGrid" aria-label="換一張代表你的牌"></button>
+      <button type="button" class="avatar-pick" id="avatarPick" aria-expanded="false" aria-controls="avatarGrid" aria-label="換一張代表你的牌" data-t-aria-label="pickAvatar"></button>
       <label class="field">
-        <span>你的名字</span>
-        <input id="name" maxlength="12" autocomplete="nickname" placeholder="朋友怎麼叫你">
+        <span data-t="yourName">你的名字</span>
+        <input id="name" maxlength="12" autocomplete="nickname" placeholder="朋友怎麼叫你" data-t-placeholder="namePlaceholder">
       </label>
     </div>
-    <div class="avatar-grid" id="avatarGrid" role="group" aria-label="選一張牌" hidden></div>
+    <div class="avatar-grid" id="avatarGrid" role="group" aria-label="選一張牌" data-t-aria-label="avatars" hidden></div>
 
-    <button type="button" class="btn btn-main" id="create">開一桌</button>
+    <button type="button" class="btn btn-main" id="create" data-t="create">開一桌</button>
 
-    <div class="or"><span>朋友已經開好了</span></div>
+    <div class="or"><span data-t="haveRoom">朋友已經開好了</span></div>
 
     <div class="join">
       <label class="code">
-        <span class="sr">五位數房號</span>
+        <span class="sr" data-t="codeLabel">五位數房號</span>
         <span class="code-tiles" aria-hidden="true"></span>
         <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" enterkeyhint="go">
       </label>
-      <button type="submit" class="btn btn-ivory" id="join">入座</button>
+      <button type="submit" class="btn btn-ivory" id="join" data-t="join">入座</button>
     </div>
     <p class="form-note" id="note" role="status"></p>
 
-    <button type="button" class="link" id="solo">自己先練幾局</button>
+    <button type="button" class="link" id="solo" data-t="solo">自己先練幾局</button>
   </form>
 
   <div class="wall wall-bottom" aria-hidden="true"></div>
@@ -66,76 +67,76 @@
 
 <main id="table" class="table" hidden>
   <header class="bar">
-    <button type="button" class="room" id="roomBtn" title="複製邀請連結"><small>房號</small><b id="roomCode"></b></button>
+    <button type="button" class="room" id="roomBtn" title="複製邀請連結" data-t-title="copyInvite"><small data-t="room">房號</small><b id="roomCode"></b></button>
     <p class="bar-info" id="info"></p>
     <nav class="bar-nav">
-      <button type="button" data-open="river">牌河</button>
-      <button type="button" data-open="help">規則</button>
-      <button type="button" data-open="prefs">設定</button>
-      <button type="button" id="leave">離開</button>
+      <button type="button" data-open="river" data-t="river">牌河</button>
+      <button type="button" data-open="help" data-t="rules">規則</button>
+      <button type="button" data-open="prefs" data-t="settings">設定</button>
+      <button type="button" id="leave" data-t="leave">離開</button>
     </nav>
     <div class="clock" id="clock" hidden><i></i></div>
   </header>
 
-  <aside class="seats seats-l" id="seatsL" aria-label="左邊的玩家"></aside>
-  <aside class="seats seats-r" id="seatsR" aria-label="右邊的玩家"></aside>
+  <aside class="seats seats-l" id="seatsL" aria-label="左邊的玩家" data-t-aria-label="leftSeats"></aside>
+  <aside class="seats seats-r" id="seatsR" aria-label="右邊的玩家" data-t-aria-label="rightSeats"></aside>
 
   <section class="center">
     <div class="stage" id="stage">
       <div class="lobby" id="lobby" hidden></div>
-      <div class="board" id="board" role="group" aria-label="你的牌面"></div>
+      <div class="board" id="board" role="group" aria-label="你的牌面" data-t-aria-label="yourBoard"></div>
       <div class="toast" id="toast" role="status"></div>
     </div>
     <div class="hint" id="hint">
       <p id="hintText"></p>
       <div class="shout-wrap">
-        <button type="button" class="chip" id="shoutBtn" aria-expanded="false" aria-controls="shouts">喊話</button>
+        <button type="button" class="chip" id="shoutBtn" aria-expanded="false" aria-controls="shouts" data-t="shout">喊話</button>
         <div class="shouts" id="shouts" hidden></div>
       </div>
       <button type="button" class="chip" id="hintBtn" hidden></button>
     </div>
     <div class="dock" id="dock">
-      <div class="keys" id="keys" role="group" aria-label="鍵盤"></div>
+      <div class="keys" id="keys" role="group" aria-label="鍵盤" data-t-aria-label="keyboard"></div>
       <div class="result" id="result" hidden></div>
     </div>
   </section>
   <div class="stamp" id="stamp" aria-hidden="true"></div>
 </main>
 
-<div class="veil" id="veil" role="status" hidden><div class="veil-tiles" aria-hidden="true"></div><p id="veilText"></p><button type="button" class="link" id="veilCancel">取消</button></div>
+<div class="veil" id="veil" role="status" hidden><div class="veil-tiles" aria-hidden="true"></div><p id="veilText"></p><button type="button" class="link" id="veilCancel" data-t="cancel">取消</button></div>
 
 <dialog id="help" aria-labelledby="helpTitle">
-  <form method="dialog"><button class="close" aria-label="關閉">關閉</button></form>
-  <h2 id="helpTitle">規則</h2>
-  <p>謎底是五個字母的英文字，每局有六次機會。送出後，每張牌會翻面告訴你線索：</p>
+  <form method="dialog"><button class="close" data-t="close">關閉</button></form>
+  <h2 id="helpTitle" data-t="rules">規則</h2>
+  <p data-t="helpIntro">謎底是五個字母的英文字，每局有六次機會。送出後，每張牌會翻面告訴你線索：</p>
   <div id="helpTiles"></div>
-  <h3>兩種玩法</h3>
+  <h3 data-t="twoWays">兩種玩法</h3>
   <dl>
-    <dt>各猜各的</dt><dd>大家猜同一個字，看得到彼此翻出的顏色，看不到字母。最先猜中的人多 2 台。</dd>
-    <dt>合力猜</dt><dd>共用一副牌面，輪流猜，打字時大家都看得到。</dd>
+    <dt data-t="race">各猜各的</dt><dd data-t="helpRace">大家猜同一個字，看得到彼此翻出的顏色，看不到字母。最先猜中的人多 2 台。</dd>
+    <dt data-t="coop">合力猜</dt><dd data-t="helpCoop">共用一副牌面，輪流猜，打字時大家都看得到。</dd>
   </dl>
-  <h3>幾次猜中，就是什麼牌</h3>
+  <h3 data-t="helpHands">幾次猜中，就是什麼牌</h3>
   <ol class="hands" id="hands"></ol>
-  <p class="fine">實體鍵盤可以直接打字，Enter 送出，數字 1 到 6 喊話。中文輸入法開著也能打。</p>
+  <p class="fine" data-t="helpKeys">實體鍵盤可以直接打字，Enter 送出，數字 1 到 6 喊話。中文輸入法開著也能打。</p>
 </dialog>
 
 <dialog id="prefs" aria-labelledby="prefsTitle">
-  <form method="dialog"><button class="close" aria-label="關閉">關閉</button></form>
-  <h2 id="prefsTitle">設定</h2>
+  <form method="dialog"><button class="close" data-t="close">關閉</button></form>
+  <h2 id="prefsTitle" data-t="settings">設定</h2>
   <section id="tablePrefs"></section>
-  <h3>只影響你的畫面</h3>
+  <h3 data-t="onlyYou">只影響你的畫面</h3>
   <div id="myPrefs"></div>
 </dialog>
 
 <dialog id="river" aria-labelledby="riverTitle">
-  <form method="dialog"><button class="close" aria-label="關閉">關閉</button></form>
-  <h2 id="riverTitle">牌河</h2>
-  <p class="fine">這桌出過的字，猜過的不會馬上再出。</p>
+  <form method="dialog"><button class="close" data-t="close">關閉</button></form>
+  <h2 id="riverTitle" data-t="river">牌河</h2>
+  <p class="fine" data-t="riverIntro">這桌出過的字，猜過的不會馬上再出。</p>
   <ol id="riverList"></ol>
 </dialog>
 
 <canvas id="fx" aria-hidden="true"></canvas>
 <p class="sr" id="live" aria-live="polite"></p>
-<noscript>這個遊戲需要開啟 JavaScript。</noscript>
+<noscript>這個遊戲需要開啟 JavaScript。This game needs JavaScript.</noscript>
 </body>
 </html>

@@ -5,23 +5,22 @@ import { AVATARS, HANDS, FIRST_BONUS, LEN, ROWS, DEFAULT_SETTINGS, cleanSettings
 import { Session } from './net.js';
 import { sound } from './sound.js';
 import { burst } from './fx.js';
+import { t, setLang, currentLang, detectLang } from './i18n.js';
 
-const SHOUTS = ['碰！', '槓！', '聽牌了', '快點啦', '神之一手', '救命啊'];
-const POOL_NAMES = { easy: '常用字', normal: '進階字', hard: '全部字' };
-const MODE_NAMES = { race: '各猜各的', coop: '合力猜' };
+const POOL_NAMES = { easy: 'poolEasy', normal: 'poolNormal', hard: 'poolHard' };
 const INK = { 中: 'red', 發: 'green', 白: 'blue', 梅: 'red', 蘭: 'green', 竹: 'green', 菊: 'red', 春: 'blue' };
 const WHY = {
-  noroom: '找不到這個房號，跟朋友確認一下數字。',
-  unreachable: '找到房間了，但連不上。換個網路（例如手機熱點）再試。',
-  timeout: '連線伺服器沒有回應，稍後再試一次。',
-  network: '網路好像斷了，檢查一下再試。',
-  full: '這桌已經坐滿 8 個人了。',
-  version: '你和莊家的遊戲版本不同，兩邊都重新整理一次。',
-  kicked: '莊家請你離開了這桌。',
-  replaced: '你在另一個分頁入座了，這邊已離線。',
-  lost: '連不回這桌，房間可能已經散了。',
-  busy: '暫時開不了新房間，再試一次。',
-  nolib: '連線元件沒有載入，重新整理看看。',
+  noroom: 'whyNoroom',
+  unreachable: 'whyUnreachable',
+  timeout: 'whyTimeout',
+  network: 'whyNetwork',
+  full: 'whyFull',
+  version: 'whyVersion',
+  kicked: 'whyKicked',
+  replaced: 'whyReplaced',
+  lost: 'whyLost',
+  busy: 'whyBusy',
+  nolib: 'whyNolib',
 };
 
 // ── 個人資料與偏好 ──────────────────────────────────────────
@@ -29,6 +28,7 @@ const WHY = {
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => b.toString(36)).join('').slice(0, 14);
 const profile = store.get('zp.me', { name: '', avatar: AVATARS[Math.floor(Math.random() * 8)] });
 const prefs = { sound: true, contrast: false, felt: 'blue', ...store.get('zp.prefs', {}) };
+setLang(store.get('zp.lang') ?? detectLang(navigator.languages));
 let hostSettings = cleanSettings(store.get('zp.rules', DEFAULT_SETTINGS));
 
 /** 身分只存在這個分頁：重新整理還是同一個人，另開分頁就是另一位玩家。 */
@@ -45,7 +45,7 @@ function applyPrefs() {
   store.set('zp.prefs', prefs);
 }
 
-const face = (a) => { const t = tile(a, { zh: true }); if (INK[a]) t.dataset.ink = INK[a]; return t; };
+const face = (a) => { const el = tile(a, { zh: true }); if (INK[a]) el.dataset.ink = INK[a]; return el; };
 const say = (text) => { $('#live').textContent = text; };
 const blankRow = () => Array.from({ length: LEN }, () => tile());
 
@@ -79,19 +79,19 @@ function setupHome() {
     drawCode(next);
   };
   $('#code').onfocus = () => drawCode($('#code').value);
-  $('#create').onclick = () => { if (readName()) enter((s) => s.create(hostSettings), '開桌中'); };
+  $('#create').onclick = () => { if (readName()) enter((s) => s.create(hostSettings), t('creating')); };
   $('#sit').onsubmit = (e) => { e.preventDefault(); joinTyped(); };
   $('#solo').onclick = () => enter((s) => s.playSolo(hostSettings), '');
 }
 
 let drawnCode = '';
 function drawCode(code) {
-  codeTiles.forEach((t, i) => {
+  codeTiles.forEach((el, i) => {
     if ((code[i] ?? '') !== (drawnCode[i] ?? '')) {
-      setTile(t, code[i] ?? '');
-      if (code[i]) move(t, [{ transform: 'translateY(-10px)' }, { transform: 'none' }], 120);
+      setTile(el, code[i] ?? '');
+      if (code[i]) move(el, [{ transform: 'translateY(-10px)' }, { transform: 'none' }], 120);
     }
-    t.classList.toggle('next', i === code.length);
+    el.classList.toggle('next', i === code.length);
   });
   drawnCode = code;
 }
@@ -101,11 +101,12 @@ function drawAvatar() {
   for (const b of $('#avatarGrid').children) b.setAttribute('aria-pressed', String(b.dataset.a === profile.avatar));
 }
 const saveProfile = () => store.set('zp.me', profile);
-const note = (text) => { $('#note').textContent = text; };
+let noted = []; // 首頁訊息記代號，換語言時才能重畫
+const note = (key, ...args) => { noted = [key, ...args]; $('#note').textContent = key ? t(key, ...args) : ''; };
 
 function readName() {
   if (profile.name.trim()) return true;
-  note('先寫個名字，朋友才認得你。');
+  note('needName');
   $('#name').focus();
   return false;
 }
@@ -113,8 +114,8 @@ function readName() {
 function joinTyped() {
   if (!readName()) return;
   const code = $('#code').value;
-  if (code.length < 5) { note('房號是五個數字。'); $('#code').focus(); return; }
-  enter((s) => s.join(code), `前往 ${code} 號桌`);
+  if (code.length < 5) { note('needCode'); $('#code').focus(); return; }
+  enter((s) => s.join(code), t('joining', code));
 }
 
 /** 首頁那排牌會自己示範怎麼玩 */
@@ -131,10 +132,10 @@ async function demo() {
     await sleepReal(350);
     if (run !== demoRun) return;
     await flipRow(row, w, mark(w, answer), { quiet: true });
-    if (w === answer) row.forEach((t, k) => move(t, [{ transform: 'none' }, { transform: 'translateY(-24%)' }, { transform: 'none' }], { duration: 420, delay: k * 60 }));
+    if (w === answer) row.forEach((el, k) => move(el, [{ transform: 'none' }, { transform: 'translateY(-24%)' }, { transform: 'none' }], { duration: 420, delay: k * 60 }));
     await sleepReal(2100);
     if (run !== demoRun) return;
-    row.forEach((t) => setTile(t, ''));
+    row.forEach((el) => setTile(el, ''));
     await sleepReal(260);
   }
 }
@@ -145,7 +146,7 @@ function goHome(message = '') {
   view = null;
   store.set('zp.session', null, sessionStorage);
   history.replaceState(null, '', location.pathname + location.search);
-  document.title = '字牌：多人猜字';
+  document.title = t('title');
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
   veil(null);
   $('#table').hidden = true;
@@ -179,12 +180,12 @@ async function enter(start, text, who = null) {
   sound.unlock();
   note('');
   if (text) veil(text);
-  const me = who ?? { id: myId(), name: cleanName(profile.name || '我'), avatar: profile.avatar };
+  const me = who ?? { id: myId(), name: cleanName(profile.name || t('me')), avatar: profile.avatar };
   const s = new Session(me, {
     view: (v) => { if (session === s) onView(v); },
     event: (e) => { if (session === s) onEvent(e); },
-    status: (st) => { if (session === s) veil(st === 'recovering' ? '連線斷了，正在接回這桌' : null); },
-    closed: (why) => { if (session === s) goHome(WHY[why] ?? '已離開這桌。'); },
+    status: (st) => { if (session === s) veil(st === 'recovering' ? t('recovering') : null); },
+    closed: (why) => { if (session === s) goHome(WHY[why] ?? 'whyLeft'); },
     save: (data) => { if (session === s) store.set('zp.session', { ...data, me }, sessionStorage); },
   });
   session = s;
@@ -194,7 +195,7 @@ async function enter(start, text, who = null) {
   try { await start(s); } catch (e) {
     if (session !== s) return;
     s.left = true;
-    goHome(WHY[e.why] ?? '連線失敗，再試一次。');
+    goHome(WHY[e.why] ?? 'whyFailed');
   }
 }
 
@@ -271,7 +272,7 @@ async function openRound(v, fresh) {
   drawKeys(v);
   dealing = false;
   drawHint();
-  if (v === view) say(`第 ${v.round} 局開始`);
+  if (v === view) say(t('roundStart', v.round));
   if (coopNow(v) && v.turn === v.me) sound.turn();
   flagTitle();
 }
@@ -305,7 +306,7 @@ async function celebrate(v, row) {
   await wait(420);
   const big = tile('胡', { zh: true });
   big.dataset.ink = 'red';
-  const label = h('p', {}, hand.name, h('em', {}, `+${gain} 台`));
+  const label = h('p', {}, t('hands')[row], h('em', {}, t('gain', gain)));
   $('#stamp').replaceChildren(big, label);
   const spot = big.getBoundingClientRect();
   move(label, [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, delay: 340, easing: 'cubic-bezier(.2,1.2,.4,1.2)', fill: 'both' });
@@ -334,9 +335,9 @@ function onEvent(e) {
       ghostWord = e.w;
       if (!dealing) board.type(myRows().length, e.w, true);
       break;
-    case 'shout': shoutAt(e.id, SHOUTS[e.k]); break;
-    case 'joined': if (e.id !== view?.me && view) { toast(`${e.name} 入座`); sound.shout(); } break;
-    case 'left': toast(`${e.name} 離開了`); break;
+    case 'shout': shoutAt(e.id, t('shouts')[e.k]); break;
+    case 'joined': if (e.id !== view?.me && view) { toast(t('satDown', e.name)); sound.shout(); } break;
+    case 'left': toast(t('hasLeft', e.name)); break;
     default:
   }
 }
@@ -350,12 +351,12 @@ function drawBar() {
   $('#roomCode').textContent = view.code;
   const { rules, round, phase, streak } = view;
   const left = endsAt ? Math.max(0, endsAt - performance.now()) : 0;
-  const parts = phase === 'lobby' ? ['等人入座'] : [`第 ${round} 局`, session.solo ? '練習' : MODE_NAMES[rules.mode], POOL_NAMES[rules.pool]];
-  if (rules.hard && phase !== 'lobby') parts.push('困難');
-  if (coopNow() && streak > 1) parts.push(`連莊 ${streak}`);
-  if (session.solo && meIn().tai) parts.push(`累計 ${meIn().tai} 台`);
-  const info = parts.join('　');
-  $('#info').replaceChildren(info, ...(left ? ['　', h('b', {}, clockText(left))] : []));
+  const parts = phase === 'lobby' ? [t('waitingSeats')] : [t('round', round), t(session.solo ? 'practice' : rules.mode), t(POOL_NAMES[rules.pool])];
+  if (rules.hard && phase !== 'lobby') parts.push(t('hardTag'));
+  if (coopNow() && streak > 1) parts.push(t('teamStreak', streak));
+  if (session.solo && meIn().tai) parts.push(t('total', meIn().tai));
+  const info = parts.join(t('gap'));
+  $('#info').replaceChildren(info, ...(left ? [t('gap'), h('b', {}, clockText(left))] : []));
   const clock = $('#clock');
   clock.hidden = !endsAt;
   if (endsAt && limitMs) {
@@ -373,7 +374,7 @@ setInterval(() => {
 
 function flagTitle() {
   const mine = view && document.hidden && view.phase === 'playing' && (coopNow() ? view.turn === view.me : !meIn()?.done);
-  document.title = mine ? '● 輪到你了｜字牌' : `字牌${view?.code ? ` ${view.code}` : ''}`;
+  document.title = mine ? t('yourTurnTitle') : `${t('name')}${view?.code ? ` ${view.code}` : ''}`;
 }
 document.addEventListener('visibilitychange', flagTitle);
 
@@ -387,26 +388,27 @@ class Seat {
     this.tai = null;
     this.avatar = '';
     this.pic = h('div', { class: 'pic' });
-    this.dealer = h('span', { class: 'dealer', title: '莊家（房主）' }, '莊');
+    this.dealer = h('span', { class: 'dealer', title: t('dealerHint') }, t('dealer'));
     this.name = h('span', { class: 'nm' });
     this.score = h('b', {}, '0');
     this.state = h('span', { class: 'st' });
     this.cells = Array.from({ length: LEN * ROWS }, () => h('i'));
     this.mini = h('div', { class: 'mini', 'aria-hidden': 'true' }, this.cells);
-    this.kick = h('button', { type: 'button', class: 'kick', onclick: () => { if (confirm(`請 ${this.name.title} 離開這桌？`)) session.kick(id); } }, '請離');
-    this.el = h('div', { class: 'seat' }, this.pic, h('div', { class: 'who-name' }, this.name, h('span', { class: 'sub' }, this.score, ' 台', this.state)), this.mini, this.kick);
+    this.kick = h('button', { type: 'button', class: 'kick', onclick: () => { if (confirm(t('kickSure', this.name.title))) session.kick(id); } }, t('kick'));
+    this.el = h('div', { class: 'seat' }, this.pic, h('div', { class: 'who-name' }, this.name, h('span', { class: 'sub' }, this.score, t('points'), this.state)), this.mini, this.kick);
   }
 
   update(p, v) {
     if (this.avatar !== p.avatar) { this.pic.replaceChildren(face(p.avatar), this.dealer); this.avatar = p.avatar; }
     this.dealer.hidden = p.id !== v.hostId;
-    this.name.replaceChildren(p.name, p.id === v.me ? h('span', { class: 'you' }, '（你）') : '');
+    this.name.replaceChildren(p.name, p.id === v.me ? h('span', { class: 'you' }, t('you')) : '');
     this.el.classList.toggle('me', p.id === v.me);
     this.name.title = p.name;
     this.kick.hidden = v.me !== v.hostId || p.id === v.me;
     this.el.classList.toggle('off', !p.online);
     this.el.classList.toggle('turn', v.phase === 'playing' && v.turn === p.id);
-    this.state.textContent = seatState(p, v);
+    const state = seatState(p, v);
+    this.state.textContent = state && t('gap') + state;
 
     if (this.tai !== null && p.tai > this.tai) this.#gain(p.tai - this.tai);
     this.tai = p.tai;
@@ -425,7 +427,7 @@ class Seat {
   }
 
   #gain(n) {
-    const tag = h('span', { class: 'gain' }, `+${n} 台`);
+    const tag = h('span', { class: 'gain' }, t('gain', n));
     this.el.append(tag);
     move(tag, [{ transform: 'translateY(16px) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.2 }, { transform: 'translateY(-4px)', opacity: 1, offset: 0.75 }, { transform: 'translateY(-20px)', opacity: 0 }], { duration: 2000, easing: 'ease-out' }).then(() => tag.remove());
     move(this.pic, [{ transform: 'none' }, { transform: 'translateY(-10px) rotate(-6deg)' }, { transform: 'none' }], 420);
@@ -440,16 +442,16 @@ class Seat {
 }
 
 function seatState(p, v) {
-  if (!p.online) return '　斷線中';
+  if (!p.online) return t('offline');
   if (v.phase === 'lobby') return '';
-  if (v.phase === 'result') return p.ready ? '　準備好了' : p.streak > 1 ? `　連胡 ${p.streak}` : '';
-  if (v.rules.mode === 'coop') return v.turn === p.id ? '　出牌中' : '';
-  if (p.done === 'win') return `　${HANDS[p.rows.length - 1].name}`;
-  if (p.done) return '　沒猜到';
-  return p.rows.length ? `　猜了 ${p.rows.length} 次` : '　思考中';
+  if (v.phase === 'result') return p.ready ? t('ready') : p.streak > 1 ? t('streak', p.streak) : '';
+  if (v.rules.mode === 'coop') return v.turn === p.id ? t('playing') : '';
+  if (p.done === 'win') return t('solved', p.rows.length, t('hands')[p.rows.length - 1]);
+  if (p.done) return t('missed');
+  return p.rows.length ? t('tries', p.rows.length) : t('thinking');
 }
 
-const emptySeat = () => h('div', { class: 'seat empty' }, h('div', { class: 'pic' }, tile()), h('span', {}, '空位'));
+const emptySeat = () => h('div', { class: 'seat empty' }, h('div', { class: 'pic' }, tile()), h('span', {}, t('empty')));
 
 function drawSeats(v) {
   if (session.solo) return;
@@ -488,7 +490,7 @@ function setupKeys() {
     return (keyEls[k] = b);
   };
   $('#keys').append(...['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((line, i) => h('div', {},
-    i === 2 && make('Enter', '送出', 'wide'), [...line].map((k) => make(k)), i === 2 && make('Backspace', '刪除', 'wide'))));
+    i === 2 && make('Enter', t('enter'), 'wide'), [...line].map((k) => make(k)), i === 2 && make('Backspace', t('backspace'), 'wide'))));
 }
 
 function drawKeys(v, upto = Infinity) {
@@ -498,14 +500,14 @@ function drawKeys(v, upto = Infinity) {
   for (const [k, el] of Object.entries(keyEls)) {
     if (k.length > 1) continue;
     if (best[k]) el.dataset.m = best[k]; else delete el.dataset.m;
-    el.setAttribute('aria-label', k.toUpperCase() + ({ g: '，位置正確', y: '，位置不對', x: '，沒有' }[best[k]] ?? ''));
+    el.setAttribute('aria-label', best[k] ? t('keyMark', k.toUpperCase(), t('marks')[best[k]]) : k.toUpperCase());
   }
 }
 
 function press(k) {
   if (!view || view.phase !== 'playing') return;
   if (!canType()) {
-    if (coopNow() && view.turn !== view.me && !dealing && k.length === 1) toast('還沒輪到你');
+    if (coopNow() && view.turn !== view.me && !dealing && k.length === 1) toast(t('notTurn'));
     return;
   }
   const row = myRows().length;
@@ -525,13 +527,13 @@ function submit() {
 
 function refuse({ why, at, ch }) {
   const text = {
-    short: typed.length ? `還差 ${LEN - typed.length} 個字母` : '先打五個字母',
-    notword: `字庫裡沒有 ${typed.toUpperCase()}`,
-    dup: '這個字猜過了',
-    pos: `困難模式：第 ${at} 格要放 ${ch?.toUpperCase()}`,
-    has: `困難模式：要用到 ${ch?.toUpperCase()}`,
-    turn: '還沒輪到你',
-    over: '這局已經結束了',
+    short: typed.length ? t('short', LEN - typed.length) : t('typeFirst'),
+    notword: t('notword', typed.toUpperCase()),
+    dup: t('dup'),
+    pos: t('hardPos', at, ch?.toUpperCase()),
+    has: t('hardHas', ch?.toUpperCase()),
+    turn: t('notTurn'),
+    over: t('over'),
   }[why];
   if (text) toast(text);
   sound.bad();
@@ -544,7 +546,11 @@ addEventListener('keydown', (e) => {
   let k = e.key;
   // 注音或其他中文輸入法開著時，key 會是 Process 或注音符號，改看實體按鍵
   if (!/^[a-z]$/i.test(k) && /^Key[A-Z]$/.test(e.code)) k = e.code[3];
-  if (/^[a-z]$/i.test(k)) k = k.toLowerCase();
+  if (/^[a-z]$/i.test(k)) {
+    k = k.toLowerCase();
+    // 關掉對話框後焦點會回到按鈕上；開始打字就放掉，不然 Enter 會按到那顆按鈕而不是送出
+    if (document.activeElement?.tagName === 'BUTTON') document.activeElement.blur();
+  }
   else if (/^[1-6]$/.test(k) && !session.solo) return void session.send({ t: 'shout', k: k - 1 });
   else if (k === 'Enter' && document.activeElement?.tagName === 'BUTTON') return;
   else if (k === 'Enter' && view.phase === 'result') { $('#nextBtn')?.click(); return; }
@@ -571,15 +577,15 @@ function drawHint() {
   let text = '';
   let act = '';
   p.className = '';
-  if (view.phase === 'lobby') text = view.players.length > 1 ? `${view.players.length} 個人在這桌` : '把房號傳給朋友';
+  if (view.phase === 'lobby') text = view.players.length > 1 ? t('peopleHere', view.players.length) : t('shareCode');
   else if (playing && coopNow()) {
     const mine = view.turn === view.me;
-    text = mine ? '輪到你猜，大家看得到你打的字' : `輪到 ${view.players.find((x) => x.id === view.turn)?.name ?? '…'}`;
+    text = mine ? t('yourTurn') : t('turnOf', view.players.find((x) => x.id === view.turn)?.name ?? '…');
     p.className = mine ? 'mine' : '';
-    if (mine) act = '讓下一位'; else if (amHost()) act = '跳過這位';
+    if (mine) act = t('passNext'); else if (amHost()) act = t('skip');
   } else if (playing && !meIn()?.done) {
-    text = `還有 ${ROWS - myRows().length} 次機會`;
-    act = performance.now() < sureUntil ? '確定放棄？' : '放棄這局';
+    text = t('chances', ROWS - myRows().length);
+    act = performance.now() < sureUntil ? t('giveUpSure') : t('giveUp');
   }
   p.textContent = text;
   b.hidden = !act;
@@ -604,7 +610,12 @@ function toast(text) {
 // ── 下方：鍵盤、等別人、結算 ──────────────────────────────────
 
 let meanings = null;
-const loadMeanings = async () => (meanings ??= (await import('../data/meanings.js')).default);
+/** 中文介面顯示中文意思，英文介面給字典連結（字庫只有中文釋義）。 */
+async function meaning(word) {
+  if (currentLang() !== 'zh') return h('a', { href: `https://en.wiktionary.org/wiki/${word}`, target: '_blank', rel: 'noopener noreferrer' }, t('lookUp'));
+  meanings ??= (await import('../data/meanings.js')).default;
+  return meanings[word] ?? '';
+}
 
 function drawDock(v) {
   const keys = $('#keys');
@@ -619,8 +630,8 @@ function drawDock(v) {
     const rest = v.players.filter((p) => p.online && !p.done).map((p) => p.name);
     const win = meIn(v).done === 'win';
     box.replaceChildren(
-      h('div', {}, h('h2', {}, win ? '胡了，等其他人猜完' : '這局先看別人猜'), h('p', { class: 'waiting' }, rest.length ? `還在猜：${rest.join('、')}` : '')),
-      h('div', { class: 'acts' }, v.me === v.hostId && h('button', { type: 'button', class: 'btn btn-ivory', onclick: () => session.send({ t: 'endround' }) }, '結束這局')));
+      h('div', {}, h('h2', {}, t(win ? 'wonWaiting' : 'outWaiting')), h('p', { class: 'waiting' }, rest.length ? t('stillGuessing', t('list', rest)) : '')),
+      h('div', { class: 'acts' }, v.me === v.hostId && h('button', { type: 'button', class: 'btn btn-ivory', onclick: () => session.send({ t: 'endround' }) }, t('endRound'))));
   } else if (over) drawResult(v, box);
 }
 
@@ -633,27 +644,27 @@ function drawResult(v, box) {
     const n = side?.rows.length ?? 0;
     const win = side?.done === 'win';
     const canNext = v.settings.auto || v.me === v.hostId;
-    let title = win ? HANDS[n - 1].name : v.rules.mode !== 'coop' && v.players.some((p) => p.done === 'win') ? '這局沒猜到' : '流局';
-    if (v.notice === 'takeover') title = `換 ${v.players.find((p) => p.id === v.hostId)?.name} 當莊`;
+    let title = win ? t('hands')[n - 1] : t(v.rules.mode !== 'coop' && v.players.some((p) => p.done === 'win') ? 'youMissed' : 'noWin');
+    if (v.notice === 'takeover') title = t('newHost', v.players.find((p) => p.id === v.hostId)?.name);
     const mean = h('p', { class: 'mean' });
     const answer = v.answer ? blankRow() : [];
     box.replaceChildren(
       h('div', {},
-        h('h2', {}, title, win && v.notice !== 'takeover' && h('em', {}, `+${(coopNow(v) ? v.team : me).gained} 台`)),
-        answer.length > 0 && h('div', { class: 'ans', role: 'img', 'aria-label': `謎底是 ${v.answer}` }, answer),
+        h('h2', {}, title, win && v.notice !== 'takeover' && h('em', {}, t('gain', (coopNow(v) ? v.team : me).gained))),
+        answer.length > 0 && h('div', { class: 'ans', role: 'img', 'aria-label': t('answerIs', v.answer) }, answer),
         mean,
         h('p', { class: 'waiting', id: 'readyText' })),
       h('div', { class: 'acts' },
-        canNext && v.notice !== 'takeover' && h('button', { type: 'button', class: 'btn btn-main', id: 'nextBtn', onclick: () => session.send({ t: 'ready' }) }, '下一局 ', v.settings.auto && h('b', { id: 'count' })),
-        n > 0 && v.notice !== 'takeover' && h('button', { type: 'button', class: 'link', onclick: () => copy(resultText(v), '戰績複製好了，貼到聊天室吧') }, '複製戰績')));
-    if (v.notice === 'takeover') mean.textContent = '原本的莊家斷線了。分數都在，馬上重新開一局。';
+        canNext && v.notice !== 'takeover' && h('button', { type: 'button', class: 'btn btn-main', id: 'nextBtn', onclick: () => session.send({ t: 'ready' }) }, `${t('next')} `, v.settings.auto && h('b', { id: 'count' })),
+        n > 0 && v.notice !== 'takeover' && h('button', { type: 'button', class: 'link', onclick: () => copy(resultText(v), t('resultCopied')) }, t('copyResult'))));
+    if (v.notice === 'takeover') mean.textContent = t('newHostNote');
     if (v.answer) {
-      answer.forEach((t, i) => { setTile(t, v.answer[i]); move(t, [{ transform: 'translateY(26px) rotate(8deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: i * 60, fill: 'backwards', easing: 'cubic-bezier(.2,.9,.3,1.2)' }); });
-      loadMeanings().then((d) => { mean.textContent = d[v.answer] ?? ''; });
+      answer.forEach((el, i) => { setTile(el, v.answer[i]); move(el, [{ transform: 'translateY(26px) rotate(8deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: i * 60, fill: 'backwards', easing: 'cubic-bezier(.2,.9,.3,1.2)' }); });
+      meaning(v.answer).then((m) => mean.replaceChildren(m));
       if (resultFor !== v.round) {
         resultFor = v.round;
         if (!win) sound.lose();
-        say(`${title}，謎底是 ${v.answer}`);
+        say(t('list', [title, t('answerIs', v.answer)]));
       }
     }
   }
@@ -661,14 +672,14 @@ function drawResult(v, box) {
   const total = v.players.filter((p) => p.online).length;
   $('#nextBtn')?.classList.toggle('on', Boolean(meIn(v)?.ready));
   const canNext = v.settings.auto || v.me === v.hostId;
-  $('#readyText').textContent = !canNext ? '等莊家開下一局' : v.settings.auto && total > 1 && ready ? `${ready}/${total} 人準備好了` : '';
+  $('#readyText').textContent = !canNext ? t('waitHostNext') : v.settings.auto && total > 1 && ready ? t('readyCount', ready, total) : '';
 }
 
 function resultText(v) {
   const rows = myRows(v);
   const win = rows.at(-1)?.m === 'ggggg';
   const box = prefs.contrast ? { g: '🟧', y: '🟦', x: '⬛' } : { g: '🟥', y: '🟦', x: '⬛' };
-  return [`字牌 第 ${v.round} 局　${win ? HANDS[rows.length - 1].name : '流局'} ${win ? rows.length : 'X'}/${ROWS}`,
+  return [t('resultText', v.round, win ? t('hands')[rows.length - 1] : t('noWin'), `${win ? rows.length : 'X'}/${ROWS}`),
     ...rows.map((r) => [...r.m].map((c) => box[c]).join('')), ...(v.code ? [inviteUrl()] : [])].join('\n');
 }
 
@@ -682,36 +693,37 @@ function drawLobby() {
     const digits = [...view.code].map((d) => tile(d));
     $('#lobby').replaceChildren(
       h('div', { class: 'lobby-code' },
-        h('p', {}, '房號'),
-        h('div', { role: 'img', 'aria-label': `房號 ${view.code}` }, digits),
-        h('button', { type: 'button', class: 'chip', onclick: invite }, '複製邀請連結')),
+        h('p', {}, t('room')),
+        h('div', { role: 'img', 'aria-label': t('roomIs', view.code) }, digits),
+        h('button', { type: 'button', class: 'chip', onclick: invite }, t('copyInvite'))),
       lobby.opts.el,
-      host ? h('button', { type: 'button', class: 'btn btn-main', onclick: () => session.send({ t: 'start' }) }, '開局') : h('p', { class: 'waiting' }, '等莊家按開局。'));
-    digits.forEach((t, i) => {
+      host ? h('button', { type: 'button', class: 'btn btn-main', onclick: () => session.send({ t: 'start' }) }, t('start')) : h('p', { class: 'waiting' }, t('waitHostStart')));
+    digits.forEach((el, i) => {
       setTimeout(() => sound.key(), 90 * i + 140);
-      move(t, [{ transform: 'translateY(-60px) rotate(-14deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, delay: 90 * i, fill: 'backwards', easing: 'cubic-bezier(.5,0,.8,.6)' });
+      move(el, [{ transform: 'translateY(-60px) rotate(-14deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, delay: 90 * i, fill: 'backwards', easing: 'cubic-bezier(.5,0,.8,.6)' });
     });
   }
   lobby.opts.sync();
 }
 
 const OPTIONS = [
-  ['mode', '玩法', [['race', '各猜各的'], ['coop', '合力猜']]],
-  ['pool', '謎底', [['easy', '常用字'], ['normal', '進階字'], ['hard', '全部字']]],
-  ['limit', '時間', [[0, '不限'], [120, '2 分'], [180, '3 分'], [300, '5 分']]],
-  ['hard', '困難模式', [[false, '關'], [true, '開']]],
-  ['auto', '下一局', [[true, '自動開始'], [false, '莊家開始']]],
+  ['mode', 'optMode', [['race', 'race'], ['coop', 'coop']]],
+  ['pool', 'optPool', [['easy', 'easy'], ['normal', 'normal'], ['hard', 'hard']]],
+  ['limit', 'optLimit', [[0, 'noLimit'], [120, 'minutes', 2], [180, 'minutes', 3], [300, 'minutes', 5]]],
+  ['hard', 'optHard', [[false, 'off'], [true, 'on']]],
+  ['auto', 'optAuto', [[true, 'autoOn'], [false, 'autoOff']]],
 ];
 
 let optSerial = 0;
+/** label 與選項都是 i18n 的鍵；選項是 [值, 鍵, ...參數]。 */
 function segment(label, choices, onPick) {
   const name = `opt${++optSerial}`;
-  const inputs = choices.map(([value, text]) => {
+  const inputs = choices.map(([value, key, ...args]) => {
     const input = h('input', { type: 'radio', name, onchange: () => { sound.key(); onPick(value); } });
-    return { value, input, el: h('label', {}, input, h('span', {}, text)) };
+    return { value, input, el: h('label', {}, input, h('span', {}, t(key, ...args))) };
   });
   return {
-    el: h('fieldset', { class: 'opt' }, h('legend', {}, label), h('div', { class: 'seg' }, inputs.map((i) => i.el))),
+    el: h('fieldset', { class: 'opt' }, h('legend', {}, t(label)), h('div', { class: 'seg' }, inputs.map((i) => i.el))),
     sync(value, editable = true) { for (const i of inputs) { i.input.checked = i.value === value; i.input.disabled = !editable; } },
   };
 }
@@ -741,51 +753,53 @@ function drawPrefs() {
     tablePrefs.key = key;
     tablePrefs.opts = optionList(() => view.settings, amHost, session.solo);
     $('#tablePrefs').replaceChildren(
-      h('h3', {}, host ? '這桌的玩法（下一局生效）' : '這桌的玩法（莊家才能改）'),
+      h('h3', {}, t(host ? 'tableRulesHost' : 'tableRulesGuest')),
       tablePrefs.opts.el,
-      host && playing ? h('div', { class: 'host-acts' }, h('button', { type: 'button', class: 'chip', onclick: () => { session.send({ t: 'endround' }); $('#prefs').close(); } }, '提早結束這局')) : '');
+      host && playing ? h('div', { class: 'host-acts' }, h('button', { type: 'button', class: 'chip', onclick: () => { session.send({ t: 'endround' }); $('#prefs').close(); } }, t('endEarly'))) : '');
   }
   tablePrefs.opts.sync();
 }
 
 function setupMyPrefs() {
+  const langs = segment('optLang', [['zh', 'langZh'], ['en', 'langEn']], changeLang);
+  langs.sync(currentLang());
   const items = [
-    ['sound', '音效', [[false, '關'], [true, '開']]],
-    ['contrast', '色弱配色', [[false, '關'], [true, '開']]],
-    ['felt', '桌布', [['blue', '靛藍'], ['green', '墨綠'], ['wine', '酒紅']]],
+    ['sound', 'optSound', [[false, 'off'], [true, 'on']]],
+    ['contrast', 'optContrast', [[false, 'off'], [true, 'on']]],
+    ['felt', 'optFelt', [['blue', 'blue'], ['green', 'green'], ['wine', 'wine']]],
   ].map(([key, label, choices]) => {
     const seg = segment(label, choices, (value) => { prefs[key] = value; applyPrefs(); if (key === 'sound') sound.key(); });
     seg.sync(prefs[key]);
     return seg.el;
   });
-  $('#myPrefs').append(h('div', { class: 'opts' }, items));
+  $('#myPrefs').replaceChildren(h('div', { class: 'opts' }, langs.el, items));
 }
 
 function setupHelp() {
   const line = (word, marks, text) => {
     const tiles = blankRow();
-    tiles.forEach((t, i) => setTile(t, word[i], marks[i] === '.' ? '' : marks[i]));
+    tiles.forEach((el, i) => setTile(el, word[i], marks[i] === '.' ? '' : marks[i]));
     return h('div', {}, h('span', { 'aria-hidden': 'true' }, tiles), h('p', {}, text));
   };
-  $('#helpTiles').append(
-    line('crane', 'g....', 'C 的位置正確。'),
-    line('light', '..y..', '謎底有 G，但不在這一格。'),
-    line('mouse', '...x.', '謎底沒有 S。'));
-  $('#hands').append(...HANDS.map((x, i) => h('li', {}, h('b', {}, x.name), h('small', {}, `${i + 1} 次猜中，${x.tai} 台`))));
+  $('#helpTiles').replaceChildren(
+    line('crane', 'g....', t('helpGood')),
+    line('light', '..y..', t('helpNear')),
+    line('mouse', '...x.', t('helpNone')));
+  $('#hands').replaceChildren(...HANDS.map((x, i) => h('li', {}, h('b', {}, t('hands')[i]), h('small', {}, t('handRow', i + 1, x.tai)))));
 }
 
 async function drawRiver() {
-  const d = await loadMeanings();
-  if (!view) return;
   const list = [...view.history].reverse();
-  $('#riverList').replaceChildren(...(list.length ? list.map((x) => h('li', {}, h('b', {}, x.w), h('span', {}, d[x.w] ?? ''),
-    h('small', {}, `第 ${x.n} 局　${x.by.length ? x.by.map((b) => `${b.name} ${b.tries} 次`).join('、') : '流局'}`))) : [h('li', { class: 'none' }, '還沒有出過字，猜完一局就會排在這裡。')]));
+  const means = await Promise.all(list.map((x) => meaning(x.w)));
+  if (!view) return;
+  $('#riverList').replaceChildren(...(list.length ? list.map((x, i) => h('li', {}, h('b', {}, x.w), h('span', {}, means[i]),
+    h('small', {}, t('round', x.n) + t('gap') + (x.by.length ? t('list', x.by.map((b) => t('riverBy', b.name || t('wholeTable'), b.tries))) : t('noWin'))))) : [h('li', { class: 'none' }, t('riverNone'))]));
 }
 
 // ── 複製 ────────────────────────────────────────────────────
 
 const inviteUrl = () => `${location.origin}${location.pathname}#${view.code}`;
-const invite = () => copy(`來猜字，房號 ${view.code}\n${inviteUrl()}`, '邀請連結複製好了');
+const invite = () => copy(`${t('invite', view.code)}\n${inviteUrl()}`, t('inviteCopied'));
 
 async function copy(text, done) {
   try { await navigator.clipboard.writeText(text); } catch {
@@ -795,14 +809,62 @@ async function copy(text, done) {
     area.select();
     const ok = document.execCommand('copy');
     area.remove();
-    if (!ok) return toast('複製失敗，請手動複製網址');
+    if (!ok) return toast(t('copyFailed'));
   }
   toast(done);
+}
+
+// ── 語言 ────────────────────────────────────────────────────
+
+/** 把 index.html 裡標了 data-t 的地方換成目前的語言。data-t="鍵"，或 data-t-屬性="鍵"。 */
+function drawText() {
+  document.documentElement.lang = t('htmlLang');
+  for (const el of document.querySelectorAll('[data-t]')) {
+    el.replaceChildren(...t(el.dataset.t).split('\n').flatMap((line, i) => (i ? [h('br'), line] : [line])));
+  }
+  for (const attr of ['aria-label', 'title', 'placeholder']) {
+    for (const el of document.querySelectorAll(`[data-t-${attr}]`)) el.setAttribute(attr, t(el.getAttribute(`data-t-${attr}`)));
+  }
+  $('#lang').lang = t('htmlLang') === 'en' ? 'zh-Hant-TW' : 'en';
+}
+
+function setupShouts() {
+  $('#shouts').replaceChildren(...t('shouts').map((text, k) => h('button', { type: 'button', onclick: () => { session.send({ t: 'shout', k }); toggleShouts(false); } }, h('kbd', {}, String(k + 1)), text)));
+}
+
+/** 換語言：不用重新整理，連線與牌局都不受影響。 */
+function changeLang(next) {
+  setLang(next);
+  store.set('zp.lang', next);
+  drawText();
+  setupHelp();
+  setupMyPrefs();
+  setupShouts();
+  for (const k of ['Enter', 'Backspace']) { const label = t(k.toLowerCase()); keyEls[k].textContent = label; keyEls[k].setAttribute('aria-label', label); }
+  if ($('#prefs').open) $('#myPrefs input:checked').focus();
+  note(...noted);
+  if (!view) { document.title = t('title'); return; }
+
+  // 有記住上次畫了什麼的地方要清掉，才會整塊重畫
+  seats.clear();
+  $('#seatsL').replaceChildren();
+  $('#seatsR').replaceChildren();
+  lobby.code = '';
+  tablePrefs.key = '';
+  delete $('#result').dataset.round;
+  flagTitle();
+  drawBar();
+  drawHint();
+  drawPrefs();
+  if (view.phase === 'lobby') drawLobby();
+  if ($('#river').open) drawRiver();
+  enqueue(() => { drawSeats(view); drawDock(view); if (view.phase !== 'lobby') drawKeys(view); });
 }
 
 // ── 啟動 ────────────────────────────────────────────────────
 
 applyPrefs();
+drawText();
 setupHome();
 setupKeys();
 setupHelp();
@@ -810,10 +872,11 @@ setupMyPrefs();
 $('.veil-tiles').append(...[...'WORDS'].map((c) => tile(c)));
 $('#veilCancel').onclick = leaveTable;
 $('#roomBtn').onclick = invite;
-$('#leave').onclick = () => { if (session?.solo || view?.phase === 'lobby' || confirm('離開這桌？')) leaveTable(); };
+$('#leave').onclick = () => { if (session?.solo || view?.phase === 'lobby' || confirm(t('leaveSure'))) leaveTable(); };
 $('#hintBtn').onclick = hintAction;
 $('#shoutBtn').onclick = () => toggleShouts();
-$('#shouts').append(...SHOUTS.map((text, k) => h('button', { type: 'button', onclick: () => { session.send({ t: 'shout', k }); toggleShouts(false); } }, h('kbd', {}, String(k + 1)), text)));
+setupShouts();
+$('#lang').onclick = () => changeLang(currentLang() === 'zh' ? 'en' : 'zh');
 function toggleShouts(open = $('#shouts').hidden) {
   $('#shouts').hidden = !open;
   $('#shoutBtn').setAttribute('aria-expanded', String(open));
@@ -833,11 +896,11 @@ const saved = store.get('zp.session', null, sessionStorage);
 home.hidden = false;
 demo();
 if (saved && (saved.solo ? !linked : !linked || saved.code === linked)) {
-  enter((s) => s.resume(saved), '回到剛剛那桌', saved.me);
+  enter((s) => s.resume(saved), t('resuming'), saved.me);
 } else if (linked) {
   $('#code').value = linked;
   drawCode(linked);
-  note(profile.name ? `按「入座」加入 ${linked} 號桌。` : `寫個名字，就能加入 ${linked} 號桌。`);
+  note(profile.name ? 'linked' : 'linkedNoName', linked);
   if (!profile.name) $('#name').focus();
 }
 addEventListener('hashchange', () => {

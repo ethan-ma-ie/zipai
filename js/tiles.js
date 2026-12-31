@@ -2,10 +2,10 @@
 import { h, move, wait } from './dom.js';
 import { LEN, ROWS } from './room.js';
 import { sound } from './sound.js';
+import { t } from './i18n.js';
 
 const FLIP = 460;
 const GAP = 130;
-const MARK_TEXT = { g: '位置正確', y: '位置不對', x: '沒有' };
 
 export function tile(text = '', { mark = '', zh = false } = {}) {
   const el = h('div', { class: `tile${zh ? ' tile-zh' : ''}` },
@@ -149,4 +149,4 @@ export class Board {
   }
 }
 
-export const describe = (row, w, m) => `第 ${row + 1} 次：${[...w].map((c, i) => `${c.toUpperCase()} ${MARK_TEXT[m[i]]}`).join('，')}`;
+export const describe = (row, w, m) => t('describe', row + 1, [...w].map((c, i) => `${c.toUpperCase()} ${t('marks')[m[i]]}`));

@@ -2,7 +2,7 @@
   "name": "zipai",
   "version": "1.0.0",
   "private": true,
-  "description": "字牌：用房號連線的多人猜字遊戲",
+  "description": "Zipai: a multiplayer word-guessing game you join with a room number",
   "type": "module",
   "license": "MIT",
   "scripts": {

@@ -14,12 +14,12 @@ export const AVATARS = ['東', '南', '西', '北', '中', '發', '白', '梅', 
 
 /** 第 n 次猜中 = HANDS[n - 1]。台數照台灣麻將的牌型。 */
 export const HANDS = [
-  { name: '天胡', tai: 24 },
-  { name: '地胡', tai: 16 },
-  { name: '清一色', tai: 8 },
-  { name: '碰碰胡', tai: 4 },
-  { name: '平胡', tai: 2 },
-  { name: '海底撈月', tai: 1 },
+  { tai: 24 }, // 天胡
+  { tai: 16 }, // 地胡
+  { tai: 8 }, // 清一色
+  { tai: 4 }, // 碰碰胡
+  { tai: 2 }, // 平胡
+  { tai: 1 }, // 海底撈月
 ];
 
 export const DEFAULT_SETTINGS = { mode: 'race', pool: 'easy', limit: 0, hard: false, auto: true };
@@ -333,7 +333,7 @@ export class Room {
       w: this.answer,
       n: this.round,
       by: coop
-        ? (this.team.done === 'win' ? [{ name: '全桌', tries: this.team.rows.length }] : [])
+        ? (this.team.done === 'win' ? [{ name: '', tries: this.team.rows.length }] : [])
         : this.players.filter((p) => p.done === 'win').map((p) => ({ name: p.name, tries: p.rows.length })),
     });
     this.history = this.history.slice(-HISTORY_MAX);

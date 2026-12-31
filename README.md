@@ -1,70 +1,88 @@
-# 字牌
+# Zipai (字牌)
 
-用房號連線的多人猜字遊戲。大家猜同一個五字母英文字，猜完馬上下一局，沒有每日限制。
+A multiplayer word-guessing game you join with a room number. Everyone guesses the same five-letter word, and the next round starts as soon as you finish. There is no daily limit.
 
-**直接玩：<https://ethan-ma-ie.github.io/zipai/>**
+**Play now: <https://ethan-ma-ie.github.io/zipai/>**
 
-![遊戲畫面](docs/table.png)
+![A four-player round of Zipai](docs/table.png)
 
-## 為什麼做這個
+The name means "word tiles" and is also what mahjong calls its honor tiles, so the game is set at a mahjong table.
 
-我和朋友在 Discord 上玩猜字遊戲，但那邊一天只能玩一次。我們想要一直猜，所以做了這個：開一桌，把房號傳給朋友，大家一起玩，猜完馬上下一局，想玩幾局都行。
+## Why I made this
 
-## 怎麼玩
+My friends and I play a word-guessing game on Discord, but it only lets us play once a day. We wanted to keep going, so I made this: open a table, send the room number to your friends, and play together for as many rounds as you like.
 
-1. 一個人按「開一桌」，把五位數房號（或邀請連結）傳給朋友。
-2. 朋友輸入房號入座，最多 8 個人，手機和電腦都可以。
-3. 莊家按「開局」。之後每局結束會自動接下一局。
+## How to play
 
-| 玩法 | 說明 |
+1. One person presses **Open a table** and shares the five-digit room number or the invite link.
+2. Friends enter the number to join. A table seats up to 8 players, on phones or computers.
+3. The host presses **Start**. After each round, the next one starts automatically.
+
+| Mode | How it works |
 | --- | --- |
-| 各猜各的 | 猜同一個字，即時看到彼此翻出的顏色，但看不到字母。最先猜中的人多 2 台。 |
-| 合力猜 | 共用一副牌面輪流猜，隊友打字時大家都看得到。 |
+| Race | Everyone guesses the same word. You see each other's colors as they appear, but not the letters. The first to solve it gets 2 extra points. |
+| Team | Share one board and take turns. Everyone sees the letters as they are typed. |
 
-幾次猜中就是什麼牌：天胡 24 台、地胡 16 台、清一色 8 台、碰碰胡 4 台、平胡 2 台、海底撈月 1 台。
+The fewer guesses you need, the better your mahjong hand:
 
-莊家可以調整謎底難度（常用約 1,000 字、進階約 1,600 字、全部約 2,700 字）、每局時間、困難模式。可以輸入的字有 23,000 多個，字典查得到的幾乎都行。每局結束會顯示謎底的中文意思，出過的字都收在「牌河」。
+| Guesses | Hand | Points |
+| --- | --- | --- |
+| 1 | Heavenly Hand | 24 |
+| 2 | Earthly Hand | 16 |
+| 3 | Full Flush | 8 |
+| 4 | All Triplets | 4 |
+| 5 | Common Hand | 2 |
+| 6 | Last-Tile Win | 1 |
 
-## 自己架一份
+The host can change the answer pool (about 1,000 common words, 1,600 with advanced words, or 2,700 in all), the time limit, and hard mode. More than 23,000 words are accepted as guesses. Every word played at the table is kept in **History**.
 
-這是純靜態網頁，不用編譯，也不用自己的伺服器。
+### Language
 
-1. Fork 這個 repository。
-2. 進入 **Settings → Pages**，Source 選 **Deploy from a branch**，Branch 選 **main** 和 **/ (root)**，存檔。
-3. 等一兩分鐘，網址會是 `https://<你的帳號>.github.io/zipai/`。
+The game is in English and Traditional Chinese. Switch with the button at the top right of the home page, or in **Settings** during a game. Each player picks their own language, even at the same table. After each round, the Chinese version shows the word's meaning in Chinese, and the English version links to Wiktionary.
 
-## 在自己電腦上跑
+## Host your own copy
 
-需要 Node.js 20 以上，不用安裝任何套件。
+This is a static site with no build step and no server of your own to run.
+
+1. Fork this repository.
+2. Go to **Settings → Pages**, set Source to **Deploy from a branch**, choose **main** and **/ (root)**, and save.
+3. After a minute or two, your copy will be at `https://<your-username>.github.io/zipai/`.
+
+## Run it locally
+
+You need Node.js 20 or later. There are no packages to install.
 
 ```sh
 npm start   # http://localhost:5173
-npm test    # 規則測試
+npm test    # rules and translation tests
 ```
 
-直接點兩下 `index.html` 不會動，因為瀏覽器不允許 `file://` 載入模組。
+Opening `index.html` directly will not work, because browsers do not load modules from `file://`.
 
-## 連線方式
+## How the connection works
 
-- 莊家的瀏覽器負責出題和判定，其他人用 WebRTC（[PeerJS](https://github.com/peers/peerjs)）直接連過去。
-- PeerJS 的免費伺服器只用來讓瀏覽器找到彼此；兩邊網路無法直連時，會經過它的中繼伺服器。想換成自己的伺服器，改 `js/config.js`。
-- 重新整理或短暫斷線會自動回到原位。莊家離開時，由下一位接手，房號不變。
-- 謎底只存在莊家的瀏覽器裡，所以莊家打開開發者工具就看得到。這是給朋友玩的，沒有做更嚴格的防作弊。
+- The host's browser picks the words and checks the guesses. Everyone else connects to it over WebRTC, using [PeerJS](https://github.com/peers/peerjs).
+- The free PeerJS server helps the browsers find each other. If two networks cannot connect directly, traffic goes through its relay server. To use your own server, edit `js/config.js`.
+- If you refresh or briefly lose your connection, you return to your seat. If the host leaves, the next player takes over and the room number stays the same.
+- The answer is stored in the host's browser, so a host who opens the developer tools can see it. The game is meant for friends and has no stronger protection against cheating.
 
-## 檔案
+## Files
 
-| 路徑 | 內容 |
+| Path | Contents |
 | --- | --- |
-| `js/room.js` | 全部遊戲規則，不碰畫面與網路 |
-| `js/net.js` | 房號連線、斷線重連、莊家交接 |
-| `js/app.js` | 畫面與操作 |
-| `js/tiles.js` `js/fx.js` `js/sound.js` | 字牌動畫、特效、音效 |
-| `data/` | 字庫與中文釋義，由 `tools/build-words.mjs` 產生 |
+| `js/room.js` | All game rules, with no display or network code |
+| `js/net.js` | Rooms, reconnecting, and passing the host role on |
+| `js/app.js` | Interface and input |
+| `js/i18n.js` | All interface text in both languages |
+| `js/tiles.js` `js/fx.js` `js/sound.js` | Tile animation, effects, and sound |
+| `data/` | Word list and Chinese meanings, generated by `tools/build-words.mjs` |
 
-## 授權與聲明
+Code comments are in Chinese.
 
-程式碼採 [MIT](LICENSE)。使用到的他人作品和各自的授權，列在 [THIRD_PARTY.md](THIRD_PARTY.md)。
+## License and credits
 
-「猜五個字母、用顏色提示」的玩法受 Wordle 這類猜字遊戲啟發。這個專案的程式碼、麻將牌外觀、動畫和音效都是另外做的，沒有使用 Wordle 的程式碼、素材或字表。
+The code is released under the [MIT License](LICENSE). Third-party work and its licenses are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-本作品與 Wordle、The New York Times 及 Discord 無關，也未獲其認可或贊助。相關名稱與商標屬於各自的權利人。
+Guessing a five-letter word from color clues is inspired by Wordle and similar word games. The code, mahjong design, animation, and sound in this project were made separately. It does not use Wordle's code, assets, or word lists.
+
+This project is not affiliated with, endorsed by, or sponsored by Wordle, The New York Times, or Discord. Their names and trademarks belong to their respective owners.

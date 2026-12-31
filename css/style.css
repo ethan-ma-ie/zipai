@@ -130,6 +130,7 @@ ol, ul { list-style: none; }
 @keyframes slide-l { from { transform: translateX(-60vw); } }
 @keyframes slide-r { from { transform: translateX(60vw); } }
 
+.lang { position: absolute; z-index: 1; top: 76px; right: 28px; }
 .intro { align-self: center; justify-self: end; width: 100%; }
 .logo { display: flex; gap: 10px; --w: clamp(88px, 11vw, 132px); margin-left: 4px; }
 .logo .tile:first-child { rotate: -5deg; }
@@ -173,6 +174,7 @@ ol, ul { list-style: none; }
   .demo { grid-column: 1 / -1; margin-top: 24px; justify-content: center; --w: 44px; }
   .legend { grid-column: 1 / -1; margin-top: 12px; font-size: .8125rem; gap: 2px 14px; justify-content: center; }
   .wall { height: 60px; }
+  .lang { top: 44px; right: 16px; }
   .wall-top { top: -22px; } .wall-bottom { bottom: -30px; }
 }
 @media (max-width: 380px) { .code { --w: 40px; } .join .btn { padding-inline: 16px; } }
@@ -307,6 +309,7 @@ dialog .close { float: right; font-weight: 700; color: var(--soft); padding: 4px
 dialog h2 { font-size: 1.5rem; font-weight: 900; line-height: 1.3; margin-bottom: 14px; }
 dialog h3 { font-size: 1rem; font-weight: 800; margin: 24px 0 10px; }
 dialog dt { font-weight: 800; } dialog dd { color: var(--soft); margin-bottom: 8px; }
+.mean a, #riverList a { color: var(--text); text-decoration-color: var(--soft); text-underline-offset: 4px; }
 .fine { font-size: .875rem; color: var(--soft); }
 #hands + .fine { margin-top: 18px; }
 #helpTiles { display: grid; gap: 10px; margin-top: 14px; --w: 36px; }
@@ -323,6 +326,12 @@ dialog dt { font-weight: 800; } dialog dd { color: var(--soft); margin-bottom: 8
 #riverList .none { display: block; color: var(--soft); }
 .host-acts { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
 
+/* 英文字比較長 */
+:lang(en) .sit .btn-main { letter-spacing: .02em; }
+:lang(en) .opt { grid-template-columns: 6.2em 1fr; }
+:lang(en) .seat { width: 184px; }
+:lang(en) .key.wide { font-size: .875rem; text-transform: none; }
+
 /* ── 小螢幕 ─────────────────────────────────────────── */
 
 @media (max-width: 860px) {
@@ -333,6 +342,8 @@ dialog dt { font-weight: 800; } dialog dd { color: var(--soft); margin-bottom: 8
   .bar { grid-template-columns: 1fr auto; gap: 0 8px; padding: 6px 12px; }
   .bar-info { grid-column: 1 / -1; grid-row: 2; font-size: .8125rem; }
   .bar-nav { grid-column: 2; gap: 0; } .bar-nav button { padding: 6px 8px; }
+  :lang(en) .room small { display: none; } :lang(en) .bar-nav button { padding: 6px; font-size: .875rem; }
+  :lang(en) .key.wide { font-size: .8125rem; }
   .room b { font-size: 1.25rem; }
   .seats { flex-direction: row; gap: 4px; padding: 10px 4px 0; min-height: 78px; }
   .seats { align-items: flex-start; } .seats-l { justify-content: flex-end; } .seats-r { justify-content: flex-start; }
@@ -361,6 +372,7 @@ dialog dt { font-weight: 800; } dialog dd { color: var(--soft); margin-bottom: 8
   .acts .btn { padding: 8px 16px; font-size: 1rem; }
   dialog { padding: 22px 18px; }
 }
+@media (max-width: 360px) { :lang(en) .bar { padding-inline: 8px; } :lang(en) .bar-nav button { padding: 6px 4px; font-size: .8125rem; } }
 .solo .seats { display: none; }
 
 /* 手機橫放：牌面在左，鍵盤在右 */
