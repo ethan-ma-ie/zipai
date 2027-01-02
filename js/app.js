@@ -5,6 +5,7 @@ import { AVATARS, HANDS, FIRST_BONUS, LEN, ROWS, DEFAULT_SETTINGS, cleanSettings
 import { Session } from './net.js';
 import { sound } from './sound.js';
 import { burst } from './fx.js';
+import { EMOTES, SAY_MAX, cleanSay, isNG } from './chat.js';
 import { t, setLang, currentLang, detectLang } from './i18n.js';
 
 const POOL_NAMES = { easy: 'poolEasy', normal: 'poolNormal', hard: 'poolHard' };
@@ -189,6 +190,7 @@ async function enter(start, text, who = null) {
     save: (data) => { if (session === s) store.set('zp.session', { ...data, me }, sessionStorage); },
   });
   session = s;
+  drafts.clear();
   seenRound = resultFor = 0;
   typed = ''; sent = false; dealing = false;
   queue = Promise.resolve();
@@ -251,6 +253,8 @@ function onView(v) {
   if (coopNow(v) && prev && prev.turn !== v.turn) { ghostWord = ''; typed = v.turn === v.me ? typed : ''; }
 
   if (v.phase === 'lobby') drawLobby();
+  // 重新整理後打到一半的字沒了，別人畫面上的格數也要歸零
+  if (!prev && v.phase === 'playing' && !coopNow(v) && !session.solo) session.send({ t: 'draft', n: 0 });
   enqueue(() => syncRows(v));
   enqueue(() => drawSeats(v));
   enqueue(() => drawDock(v));
@@ -335,7 +339,14 @@ function onEvent(e) {
       ghostWord = e.w;
       if (!dealing) board.type(myRows().length, e.w, true);
       break;
+    case 'draft':
+      drafts.set(e.id, e);
+      seats.get(e.id)?.showDraft();
+      break;
     case 'shout': shoutAt(e.id, t('shouts')[e.k]); break;
+    case 'say': shoutAt(e.id, e.text); break;
+    case 'emote': if (EMOTES[e.k]) shoutAt(e.id, t('emotes')[e.k], emoteImg(e.k)); break;
+    case 'nosay': sayRefused(e.why); break;
     case 'joined': if (e.id !== view?.me && view) { toast(t('satDown', e.name)); sound.shout(); } break;
     case 'left': toast(t('hasLeft', e.name)); break;
     default:
@@ -381,6 +392,7 @@ document.addEventListener('visibilitychange', flagTitle);
 // ── 座位 ────────────────────────────────────────────────────
 
 const seats = new Map();
+const drafts = new Map(); // 每個人正在打的那一排：{ round, row, n }
 
 class Seat {
   constructor(id) {
@@ -399,6 +411,7 @@ class Seat {
   }
 
   update(p, v) {
+    this.last = { p, v };
     if (this.avatar !== p.avatar) { this.pic.replaceChildren(face(p.avatar), this.dealer); this.avatar = p.avatar; }
     this.dealer.hidden = p.id !== v.hostId;
     this.name.replaceChildren(p.name, p.id === v.me ? h('span', { class: 'you' }, t('you')) : '');
@@ -407,9 +420,6 @@ class Seat {
     this.kick.hidden = v.me !== v.hostId || p.id === v.me;
     this.el.classList.toggle('off', !p.online);
     this.el.classList.toggle('turn', v.phase === 'playing' && v.turn === p.id);
-    const state = seatState(p, v);
-    this.state.textContent = state && t('gap') + state;
-
     if (this.tai !== null && p.tai > this.tai) this.#gain(p.tai - this.tai);
     this.tai = p.tai;
     this.score.textContent = p.tai;
@@ -422,8 +432,32 @@ class Seat {
       const letter = p.id === v.me ? '' : row?.w?.[i % LEN] ?? '';
       if (c.textContent !== letter) c.textContent = letter;
       if ((c.dataset.m ?? '') === m) return;
+      c.classList.remove('typed');
       if (m) { c.dataset.m = m; move(c, [{ transform: 'scale(.2)' }, { transform: 'scale(1.18)', offset: 0.7 }, { transform: 'none' }], { duration: 260, delay: delay++ * 45, fill: 'backwards' }); } else delete c.dataset.m;
     });
+    this.showDraft();
+  }
+
+  /** 正在打的那一排：打了幾格就亮幾格，下一格是游標。 */
+  showDraft() {
+    if (!this.last) return;
+    const { p, v } = this.last;
+    const d = drafts.get(p.id);
+    const active = v.phase === 'playing' && !coopNow(v) && !p.done && p.online;
+    // 自己的翻牌動畫還沒播完時，別人可能已經打到下一排了，所以用比較新的那一排
+    const fresh = active && d?.round === v.round && d.row >= p.rows.length;
+    const row = fresh ? d.row : p.rows.length;
+    const n = fresh ? d.n : 0;
+    this.cells.forEach((c, i) => {
+      const at = i - row * LEN;
+      const on = active && at >= 0 && at < n;
+      if (on && !c.classList.contains('typed')) move(c, [{ transform: 'scale(.4)' }, { transform: 'scale(1.2)', offset: 0.6 }, { transform: 'none' }], 130);
+      c.classList.toggle('typed', on);
+      c.classList.toggle('caret', active && at === n && n < LEN);
+      c.classList.toggle('cur', active && at >= 0 && at < LEN);
+    });
+    const state = n ? t('drafting', n) : seatState(p, v);
+    this.state.textContent = state && t('gap') + state;
   }
 
   #gain(n) {
@@ -433,11 +467,14 @@ class Seat {
     move(this.pic, [{ transform: 'none' }, { transform: 'translateY(-10px) rotate(-6deg)' }, { transform: 'none' }], 420);
   }
 
-  shout(text) {
+  shout(text, img) {
     this.bubble?.remove();
-    const b = this.bubble = h('span', { class: 'bubble' }, text);
+    const b = this.bubble = h('span', { class: `bubble${img ? ' emote' : ''}` }, img ?? text);
     this.el.append(b);
-    move(b, [{ transform: 'scale(.3) rotate(-8deg)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: 0.09 }, { transform: 'none', offset: 0.14 }, { transform: 'none', opacity: 1, offset: 0.88 }, { transform: 'translateY(-8px)', opacity: 0 }], 2400).then(() => b.remove());
+    // 靠近畫面邊緣的座位，泡泡往內推，才不會被切掉
+    const r = b.getBoundingClientRect();
+    b.style.marginLeft = `${Math.max(0, 8 - r.left) - Math.max(0, r.right - innerWidth + 8)}px`;
+    move(b, [{ transform: 'scale(.3) rotate(-8deg)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: 0.09 }, { transform: 'none', offset: 0.14 }, { transform: 'none', opacity: 1, offset: 0.88 }, { transform: 'translateY(-8px)', opacity: 0 }], 2400 + (img ? 600 : [...text].length * 90)).then(() => b.remove());
   }
 }
 
@@ -473,11 +510,15 @@ function drawSeats(v) {
   for (const p of v.players) seats.get(p.id).update(p, v);
 }
 
-function shoutAt(id, text) {
+function shoutAt(id, text, img) {
   if (!text) return;
   sound.shout();
-  seats.get(id)?.shout(text);
+  seats.get(id)?.shout(text, img);
+  const who = view?.players.find((p) => p.id === id);
+  if (who) say(t('said', who.name, text));
 }
+
+const emoteImg = (k) => h('img', { src: `img/emotes/${EMOTES[k]}.svg`, alt: t('emotes')[k], draggable: false });
 
 // ── 鍵盤 ────────────────────────────────────────────────────
 
@@ -514,7 +555,7 @@ function press(k) {
   if (k === 'Enter') return submit();
   if (k === 'Backspace') { if (!typed) return; typed = typed.slice(0, -1); sound.back(); } else { if (typed.length >= LEN) return; typed += k; sound.key(); }
   board.type(row, typed);
-  if (coopNow()) session.send({ t: 'typing', w: typed });
+  session.send(coopNow() ? { t: 'typing', w: typed } : { t: 'draft', n: typed.length });
 }
 
 function submit() {
@@ -552,6 +593,7 @@ addEventListener('keydown', (e) => {
     if (document.activeElement?.tagName === 'BUTTON') document.activeElement.blur();
   }
   else if (/^[1-6]$/.test(k) && !session.solo) return void session.send({ t: 'shout', k: k - 1 });
+  else if (k === '/' && !session.solo) { e.preventDefault(); return toggleShouts(true); }
   else if (k === 'Enter' && document.activeElement?.tagName === 'BUTTON') return;
   else if (k === 'Enter' && view.phase === 'result') { $('#nextBtn')?.click(); return; }
   else if (k !== 'Enter' && k !== 'Backspace') return;
@@ -829,7 +871,30 @@ function drawText() {
 }
 
 function setupShouts() {
-  $('#shouts').replaceChildren(...t('shouts').map((text, k) => h('button', { type: 'button', onclick: () => { session.send({ t: 'shout', k }); toggleShouts(false); } }, h('kbd', {}, String(k + 1)), text)));
+  const send = (msg) => { session.send(msg); toggleShouts(false); };
+  const input = h('input', { type: 'text', id: 'sayText', maxLength: SAY_MAX * 2, autocomplete: 'off', enterKeyHint: 'send', 'aria-label': t('sayLabel'), placeholder: t('sayPlaceholder') });
+  const form = h('form', { class: 'say' }, input, h('button', { type: 'submit', onmousedown: (e) => e.preventDefault() }, t('saySend')));
+  // 上面的 mousedown：按送出時輸入欄不失焦，面板才不會在手指放開前跑位
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const text = cleanSay(input.value);
+    if (!text) return input.focus();
+    if (isNG(text)) { sayRefused('ng'); return input.select(); }
+    input.value = '';
+    send({ t: 'say', text });
+  };
+  $('#shouts').replaceChildren(
+    form,
+    h('div', { class: 'quick' }, t('shouts').map((text, k) => h('button', { type: 'button', onclick: () => send({ t: 'shout', k }) }, h('kbd', {}, String(k + 1)), text))),
+    h('div', { class: 'emotes', role: 'group', 'aria-label': t('emoteLabel') }, EMOTES.map((_, k) => h('button', { type: 'button', title: t('emotes')[k], onclick: () => send({ t: 'emote', k }) }, emoteImg(k)))),
+  );
+}
+
+function sayRefused(why) {
+  const text = { ng: t('sayNg'), slow: t('saySlow'), spoiler: t('saySpoiler') }[why];
+  if (!text) return;
+  toast(text);
+  sound.bad();
 }
 
 /** 換語言：不用重新整理，連線與牌局都不受影響。 */
@@ -880,7 +945,11 @@ $('#lang').onclick = () => changeLang(currentLang() === 'zh' ? 'en' : 'zh');
 function toggleShouts(open = $('#shouts').hidden) {
   $('#shouts').hidden = !open;
   $('#shoutBtn').setAttribute('aria-expanded', String(open));
+  const input = $('#sayText');
+  // 手機不自動跳鍵盤，不然會擋住下面的預設句和表情
+  if (open) { if (matchMedia('(pointer: fine)').matches) input.focus(); } else input.blur();
 }
+$('#shouts').addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleShouts(false); });
 addEventListener('pointerdown', (e) => { if (!e.target.closest('.shout-wrap')) toggleShouts(false); });
 for (const b of document.querySelectorAll('[data-open]')) {
   b.onclick = () => {

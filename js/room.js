@@ -1,5 +1,6 @@
 // 一張牌桌的全部規則。只由莊家（房主）的瀏覽器執行，不碰網路也不碰畫面，所以可以直接在 Node 裡測試。
 import { POOLS, isWord } from '../data/words.js';
+import { EMOTES, cleanSay, isNG, spoils } from './chat.js';
 
 export const LEN = 5;
 export const ROWS = 6;
@@ -9,6 +10,7 @@ export const FIRST_BONUS = 2;
 const GONE_AFTER = 120_000; // 斷線超過這麼久，下一局開始時才收掉座位
 const BLINK = 6000; // 重新整理或網路閃斷的緩衝，這段時間內當作人還在
 const HISTORY_MAX = 80;
+const SAY_GAP = 700; // 兩次喊話至少隔這麼久
 
 export const AVATARS = ['東', '南', '西', '北', '中', '發', '白', '梅', '蘭', '竹', '菊', '春'];
 
@@ -204,6 +206,11 @@ export class Room {
       case 'typing':
         if (this.#isTurn(p) && /^[a-z]{0,5}$/.test(msg.w)) this.onEvent(null, { t: 'typing', id, w: msg.w });
         return;
+      case 'draft': // 各猜各的：讓大家看到打到第幾格，只有格數，沒有字母
+        if (this.phase === 'playing' && this.rules.mode === 'race' && !p.done && Number.isInteger(msg.n) && msg.n >= 0 && msg.n <= LEN) {
+          this.onEvent(null, { t: 'draft', id, round: this.round, row: p.rows.length, n: msg.n });
+        }
+        return;
       case 'giveup': return this.#giveUp(p);
       case 'pass':
         if (this.phase === 'playing' && this.rules.mode === 'coop' && (host || this.turn === id)) { this.#nextTurn(); this.onChange(); }
@@ -215,16 +222,30 @@ export class Room {
         this.#startIfReady();
         return this.onChange();
       case 'shout':
-        if (Number.isInteger(msg.k) && msg.k >= 0 && msg.k < 6 && this.now() - (p.shoutAt ?? 0) > 700) {
-          p.shoutAt = this.now();
-          this.onEvent(null, { t: 'shout', id, k: msg.k });
-        }
+        if (Number.isInteger(msg.k) && msg.k >= 0 && msg.k < 6) this.#speak(p, { t: 'shout', id, k: msg.k });
         return;
+      case 'emote':
+        if (Number.isInteger(msg.k) && msg.k >= 0 && msg.k < EMOTES.length) this.#speak(p, { t: 'emote', id, k: msg.k });
+        return;
+      case 'say': {
+        const text = cleanSay(msg.text);
+        if (!text) return;
+        if (isNG(text)) return this.onEvent(id, { t: 'nosay', why: 'ng' });
+        // 只擋已經猜完的人。還在猜的人如果也擋，就等於能拿喊話來試答案
+        if (this.phase === 'playing' && p.done && spoils(text, this.answer)) return this.onEvent(id, { t: 'nosay', why: 'spoiler' });
+        return this.#speak(p, { t: 'say', id, text });
+      }
       case 'start': if (host && this.phase === 'lobby') this.start(); return;
       case 'settings': if (host) { this.settings = cleanSettings(msg.s, this.settings); this.#syncNext(); this.onChange(); } return;
       case 'endround': if (host && this.phase === 'playing') this.#end(); return;
       default:
     }
+  }
+
+  #speak(p, event) {
+    if (this.now() - (p.shoutAt ?? 0) <= SAY_GAP) return this.onEvent(p.id, { t: 'nosay', why: 'slow' });
+    p.shoutAt = this.now();
+    this.onEvent(null, event);
   }
 
   #isTurn(p) { return this.phase === 'playing' && this.rules.mode === 'coop' && this.turn === p.id && !this.team.done; }

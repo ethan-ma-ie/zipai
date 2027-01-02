@@ -216,13 +216,18 @@ ol, ul { list-style: none; }
 .mini { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 12px; width: 118px; }
 .mini i { aspect-ratio: 1 / .92; border-radius: 3px; background: rgb(0 0 0 / .17); font: 800 12px/1 var(--f-tile); text-transform: uppercase; display: grid; place-items: center; }
 .mini i[data-m='g'] { background: var(--hit); color: var(--hit-ink); } .mini i[data-m='y'] { background: var(--near); color: var(--near-ink); } .mini i[data-m='x'] { background: var(--miss); color: var(--miss-ink); }
+.mini i.typed { background: var(--ivory); box-shadow: 0 1px 0 var(--ivory-lo); }
+.mini i.caret { box-shadow: inset 0 0 0 1.5px var(--soft); animation: caret 1s steps(2, jump-none) infinite; }
+@keyframes caret { to { box-shadow: inset 0 0 0 1.5px transparent; } }
 .seat .kick { position: absolute; right: 0; bottom: 0; font-size: .8125rem; color: var(--soft); padding: 4px; opacity: 0; }
 .seat:hover .kick, .kick:focus-visible { opacity: 1; }
 .seat.empty { color: var(--soft); font-weight: 700; font-size: .9375rem; }
 .seat.empty .tile { background: none; box-shadow: inset 0 0 0 2px var(--line); }
 .seats.crowd .mini { gap: 2px; margin-top: 6px; width: 86px; } .seats.crowd .mini i { font-size: 9px; aspect-ratio: 1 / .7; }
 .gain { position: absolute; left: 52px; top: -14px; font-weight: 900; font-size: 1.25rem; color: var(--gold); text-shadow: 0 2px 4px rgb(0 0 0 / .5); pointer-events: none; white-space: nowrap; }
-.bubble { position: absolute; z-index: 5; left: 34px; top: -26px; padding: 4px 12px; border-radius: 12px 12px 12px 3px; background: var(--ivory); color: var(--ink); font-weight: 800; white-space: nowrap; box-shadow: 0 3px 0 var(--ivory-lo), 0 6px 10px rgb(0 0 0 / .35); }
+.bubble { position: absolute; z-index: 5; left: 34px; top: -26px; padding: 4px 12px; border-radius: 12px 12px 12px 3px; background: var(--ivory); color: var(--ink); font-weight: 800; width: max-content; max-width: 210px; line-height: 1.4; overflow-wrap: anywhere; text-align: left; box-shadow: 0 3px 0 var(--ivory-lo), 0 6px 10px rgb(0 0 0 / .35); pointer-events: none; }
+.bubble { top: auto; bottom: calc(100% - 2px); }
+.bubble.emote { padding: 6px 8px; } .bubble img { display: block; width: 44px; height: 44px; }
 
 .center { grid-area: c; display: flex; flex-direction: column; min-height: 0; min-width: 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 .stage { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; }
@@ -232,12 +237,21 @@ ol, ul { list-style: none; }
 .row .by { position: absolute; right: calc(100% + 10px); top: 50%; translate: 0 -55%; font: 700 1.375rem/1 var(--f-zh); color: var(--soft); }
 .toast { position: absolute; top: 14px; left: 50%; translate: -50% 0; z-index: 10; padding: 8px 18px; border-radius: 10px; background: var(--ink); color: var(--ivory); font-weight: 700; white-space: nowrap; opacity: 0; pointer-events: none; box-shadow: 0 6px 16px rgb(0 0 0 / .35); }
 
-.hint { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 34px; margin: 0 auto 8px; width: min(100%, 560px); padding: 0 12px; }
+.hint { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 34px; margin: 0 auto 8px; width: min(100%, 560px); padding: 0 12px; position: relative; }
 .hint > p { margin-right: auto; font-size: .9375rem; font-weight: 700; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hint > p.mine { color: #ffd27a; }
-.shout-wrap { position: relative; }
-.shouts { position: absolute; z-index: 20; right: 0; bottom: calc(100% + 8px); display: grid; grid-template-columns: repeat(2, auto); gap: 8px; padding: 12px; border-radius: 12px; background: var(--ink); box-shadow: 0 10px 28px rgb(0 0 0 / .45); }
-.shouts button { padding: 8px 14px; border-radius: 6px; background: var(--ivory); color: var(--ink); font-weight: 800; white-space: nowrap; }
+.shouts { position: absolute; z-index: 20; right: 12px; bottom: calc(100% + 8px); width: min(360px, 100% - 24px); display: grid; gap: 12px; padding: 12px; border-radius: 12px; background: var(--ink); box-shadow: 0 10px 28px rgb(0 0 0 / .45); }
+.shouts button { padding: 8px 6px; border-radius: 6px; background: var(--ivory); color: var(--ink); font-weight: 800; white-space: nowrap; }
+.say { display: flex; gap: 8px; }
+.say input { flex: 1; min-width: 0; padding: 8px 12px; border: 0; border-radius: 6px; background: rgb(255 255 255 / .12); color: var(--text); font-weight: 700; }
+.say input::placeholder { color: var(--soft); opacity: 1; }
+.shouts .say button { padding-inline: 16px; background: var(--red); color: #fff; }
+.quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+:lang(en) .quick button { padding-inline: 2px; font-size: .9375rem; } :lang(en) .quick kbd { margin-right: 4px; }
+.emotes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.shouts .emotes button { padding: 6px; background: none; display: grid; place-items: center; }
+.emotes img { width: 34px; height: 34px; transition: transform .12s; }
+@media (hover: hover) { .shouts .emotes button:hover { background: rgb(255 255 255 / .1); } .emotes button:hover img { transform: scale(1.15); } }
 .shouts kbd { font: 700 .75rem var(--f-ui); color: #7d7663; margin-right: 6px; }
 
 .dock { width: min(100%, 560px); margin: 0 auto; padding: 0 8px; min-height: 178px; display: grid; align-items: center; }
@@ -354,13 +368,15 @@ dialog dt { font-weight: 800; } dialog dd { color: var(--soft); margin-bottom: 8
   .seat .who-name { width: 100%; }
   .seat .nm { font-size: .75rem; margin-top: 3px; } .seat .you { display: none; } .seat.me .nm { color: #ffd27a; }
   .seat .sub { font-size: .6875rem; line-height: 1.2; } .seat .sub b { font-size: .8125rem; } .seat .sub .st { display: none; }
-  .mini, .seats.crowd .mini { width: 34px; gap: 1px; margin-top: 3px; }
+  .mini, .seats.crowd .mini { width: 40px; gap: 1px; margin-top: 3px; }
   .mini i, .seats.crowd .mini i { border-radius: 1px; aspect-ratio: 1 / .62; font-size: 0; }
   .coop .mini { display: none; } .coop .seats { min-height: 0; }
   .seat .kick { display: none; }
   .seat.turn .pic::after { bottom: -5px; height: 3px; }
   .gain { left: 50%; translate: -50% 0; top: -8px; font-size: 1rem; }
-  .bubble { left: 50%; translate: -50% 0; top: 34px; border-radius: 10px; font-size: .875rem; padding: 3px 10px; }
+  .bubble { left: 50%; translate: -50% 0; top: 34px; bottom: auto; max-width: 180px; border-radius: 10px; font-size: .875rem; padding: 3px 10px; }
+  /* 手機鍵盤彈出時空間很小，只留輸入欄 */
+  .shouts:has(input:focus) > :not(.say) { display: none; }
   .hint { margin-bottom: 4px; }
   .lobby { gap: 12px; padding-top: 4px; } .lobby .opts { gap: 7px; } .lobby-code p { display: none; } .in-lobby .hint { margin-bottom: 4px; }
   .dock { padding: 0 5px; min-height: 172px; }
@@ -376,7 +392,8 @@ dialog dt { font-weight: 800; } dialog dd { color: var(--soft); margin-bottom: 8
 .solo .seats { display: none; }
 
 /* 手機橫放：牌面在左，鍵盤在右 */
-@media (max-height: 480px) and (orientation: landscape) {
+/* 有最小寬度，直放時鍵盤彈出才不會被當成橫放 */
+@media (max-height: 480px) and (min-width: 500px) and (orientation: landscape) {
   .table {
     grid-template: 'bar bar' auto 'l r' auto 'c c' minmax(0, 1fr) / 1fr 1fr;
     --w: calc((100dvh - 112px) / 8.2);
@@ -387,7 +404,9 @@ dialog dt { font-weight: 800; } dialog dd { color: var(--soft); margin-bottom: 8
   .seats { flex-direction: row; gap: 6px; padding: 6px 4px 0; min-height: 0; align-items: flex-start; }
   .seats-l { justify-content: flex-end; } .seats-r { justify-content: flex-start; }
   .seat { flex: 0 1 92px; width: auto; grid-template-columns: auto 1fr; column-gap: 6px; text-align: left; justify-items: start; }
-  .seat.empty, .seat .st, .seat .you, .mini { display: none; }
+  .seat.empty, .seat .st, .seat .you, .mini i:not(.cur) { display: none; }
+  .mini, .seats.crowd .mini { margin-top: 2px; min-height: 5px; }
+  .shouts { position: fixed; bottom: auto; top: 44px; max-height: calc(100dvh - 52px); overflow: auto; }
   .seat .pic { --w: 24px; }
   .seat .nm, .seat .sub, .seat .sub b { font-size: .75rem; line-height: 1.25; margin: 0; }
   .center { display: grid; grid-template: 'stage hint' auto 'stage dock' 1fr / 40% 1fr; align-items: center; padding: 4px 12px 6px; }

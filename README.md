@@ -20,7 +20,7 @@ My friends and I play a word-guessing game on Discord, but it only lets us play 
 
 | Mode | How it works |
 | --- | --- |
-| Race | Everyone guesses the same word. You see each other's colors as they appear, but not the letters. The first to solve it gets 2 extra points. |
+| Race | Everyone guesses the same word. You see each other's colors, and how many letters each player has typed so far, but not the letters. The first to solve it gets 2 extra points. |
 | Team | Share one board and take turns. Everyone sees the letters as they are typed. |
 
 The fewer guesses you need, the better your mahjong hand:
@@ -35,6 +35,10 @@ The fewer guesses you need, the better your mahjong hand:
 | 6 | Last-Tile Win | 1 |
 
 The host can change the answer pool (about 1,000 common words, 1,600 with advanced words, or 2,700 in all), the time limit, and hard mode. More than 23,000 words are accepted as guesses. Every word played at the table is kept in **History**.
+
+### Shouts and reactions
+
+Press **Shout** (or `/`) to send one of six preset lines, a reaction, or a short message of your own. Messages with swear words, slurs, or sexual terms in Chinese or English are blocked, and players who have finished a round cannot give the answer away. The blocked words are in `js/chat.js`.
 
 ### Language
 
@@ -71,6 +75,7 @@ Opening `index.html` directly will not work, because browsers do not load module
 | Path | Contents |
 | --- | --- |
 | `js/room.js` | All game rules, with no display or network code |
+| `js/chat.js` | Messages, reactions, and the blocked-word filter |
 | `js/net.js` | Rooms, reconnecting, and passing the host role on |
 | `js/app.js` | Interface and input |
 | `js/i18n.js` | All interface text in both languages |

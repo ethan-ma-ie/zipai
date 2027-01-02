@@ -5,13 +5,32 @@ const canvas = $('#fx');
 const g = canvas.getContext('2d');
 let bits = [];
 let running = false;
+let deadline = 0;
+const MAX_MS = 4000; // 手機卡頓或切到別的分頁時動畫會停住，時間到就直接收掉
 
-export function burst(x, y, count = 70) {
-  if (calm.matches) return;
+/** 畫布跟著畫面大小走。設定寬高時瀏覽器會順便清空整張畫布。 */
+function fit() {
   const dpr = Math.min(devicePixelRatio || 1, 2);
   canvas.width = innerWidth * dpr;
   canvas.height = innerHeight * dpr;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+// 手機鍵盤彈出或網址列伸縮時，畫面高度會在特效播到一半時改變
+addEventListener('resize', () => { if (running) fit(); });
+
+/** 清整張畫布，不看目前的畫面大小，才不會留下殘影。 */
+function wipe() {
+  g.save();
+  g.resetTransform();
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  g.restore();
+}
+
+export function burst(x, y, count = 70) {
+  if (calm.matches) return;
+  fit();
+  clearTimeout(deadline);
+  deadline = setTimeout(stop, MAX_MS);
   for (let i = 0; i < count; i++) {
     const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.5;
     const v = 5 + Math.random() * 11;
@@ -25,11 +44,20 @@ export function burst(x, y, count = 70) {
   if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
 }
 
+/** 收掉整張畫布。 */
+function stop() {
+  clearTimeout(deadline);
+  bits = [];
+  running = false;
+  canvas.width = canvas.height = 0;
+}
+
 let last = 0;
 function frame(now) {
+  if (!running) return;
   const dt = Math.min((now - last) / 16.7, 3);
   last = now;
-  g.clearRect(0, 0, innerWidth, innerHeight);
+  wipe();
   bits = bits.filter((b) => b.y < innerHeight + 40 && b.life > 0);
   for (const b of bits) {
     b.vy += 0.42 * dt;
@@ -50,5 +78,5 @@ function frame(now) {
     g.restore();
   }
   if (bits.length) requestAnimationFrame(frame);
-  else { running = false; g.clearRect(0, 0, innerWidth, innerHeight); }
+  else stop();
 }

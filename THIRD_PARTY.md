@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | [PeerJS](https://github.com/peers/peerjs) 1.5.5 | `vendor/peerjs.min.js`, WebRTC connections | MIT, full text in `vendor/peerjs.LICENSE` |
 | [ECDICT](https://github.com/skywind3000/ECDICT) | `data/`: accepted guesses, choice of answers, and Chinese meanings (some rewritten by hand) | MIT, full text below |
+| [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (Flat style) | `img/emotes/`: reactions | MIT, full text in `vendor/fluentui-emoji.LICENSE` |
 | [OpenCC-js](https://github.com/nk2028/opencc-js) | Converting the meanings to Traditional Chinese when the word list is generated; not part of the website | MIT / Apache-2.0 |
 | [Chiron GoRound TC](https://fonts.google.com/specimen/Chiron+GoRound+TC), [LXGW WenKai TC](https://fonts.google.com/specimen/LXGW+WenKai+TC), [Piazzolla](https://fonts.google.com/specimen/Piazzolla) | Fonts, loaded from Google Fonts | SIL OFL 1.1 |
 
