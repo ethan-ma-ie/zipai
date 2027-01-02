@@ -338,6 +338,15 @@ dialog dt { font-weight: 800; } dialog dd { color: var(--soft); margin-bottom: 8
 #riverList b { font: 800 1.25rem/1.4 var(--f-tile); text-transform: uppercase; letter-spacing: .05em; }
 #riverList small { grid-column: 2; color: var(--soft); }
 #riverList .none { display: block; color: var(--soft); }
+.match-note { margin-top: 12px; }
+.final li { display: flex; align-items: center; gap: 14px; padding: 12px; border-top: 1.5px solid var(--line); --w: 34px; }
+.final li > b:last-child { margin-left: auto; font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.final li.top { border-top-color: transparent; border-radius: 10px; background: rgb(0 0 0 / .25); }
+.final li.top > b { color: var(--gold); } .final li.me .final-name { color: #ffd27a; }
+.final .rank { width: 1.2em; font-size: 1.25rem; font-weight: 900; text-align: center; }
+.final-name { min-width: 0; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; } .final-name small { display: block; font-size: .8125rem; font-weight: 700; color: var(--soft); }
+.final-team { font-weight: 800; margin-bottom: 12px; }
+#finalBody .fine { margin: 16px 0 12px; } #finalBody .btn { width: 100%; }
 .host-acts { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
 
 /* 英文字比較長 */
@@ -354,7 +363,7 @@ dialog dt { font-weight: 800; } dialog dd { color: var(--soft); margin-bottom: 8
     --w: min(56px, calc((100dvh - 420px) / 8), calc((100vw - 92px) / 5.5));
   }
   .bar { grid-template-columns: 1fr auto; gap: 0 8px; padding: 6px 12px; }
-  .bar-info { grid-column: 1 / -1; grid-row: 2; font-size: .8125rem; }
+  .bar-info { grid-column: 1 / -1; grid-row: 2; font-size: .8125rem; line-height: 1.4; white-space: normal; text-wrap: balance; }
   .bar-nav { grid-column: 2; gap: 0; } .bar-nav button { padding: 6px 8px; }
   :lang(en) .room small { display: none; } :lang(en) .bar-nav button { padding: 6px; font-size: .875rem; }
   :lang(en) .key.wide { font-size: .8125rem; }
@@ -378,7 +387,7 @@ dialog dt { font-weight: 800; } dialog dd { color: var(--soft); margin-bottom: 8
   /* 手機鍵盤彈出時空間很小，只留輸入欄 */
   .shouts:has(input:focus) > :not(.say) { display: none; }
   .hint { margin-bottom: 4px; }
-  .lobby { gap: 12px; padding-top: 4px; } .lobby .opts { gap: 7px; } .lobby-code p { display: none; } .in-lobby .hint { margin-bottom: 4px; }
+  .lobby { gap: 12px; padding-top: 4px; } .lobby .opts { gap: 6px; } .lobby .seg span { padding-block: 3px; } :lang(en) .seg span { padding-inline: 2px; } .lobby-code { --w: 40px; gap: 8px; } .lobby-code p { display: none; } .in-lobby .hint { margin-bottom: 4px; }
   .dock { padding: 0 5px; min-height: 172px; }
   .key { height: 48px; } .keys div { gap: 4px; }
   .result { gap: 6px 14px; }

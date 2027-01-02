@@ -34,6 +34,10 @@ The fewer guesses you need, the better your mahjong hand:
 | 5 | Common Hand | 2 |
 | 6 | Last-Tile Win | 1 |
 
+### Matches
+
+Each word is one round. The host can set a match to 4, 8, or 16 rounds (16 is a full mahjong game), to 15, 30, or 60 minutes, or to both. The match ends at whichever comes first, after the current round, and the table shows the final standings. With no limit set, you play for as long as you like.
+
 The host can change the answer pool (about 1,000 common words, 1,600 with advanced words, or 2,700 in all), the time limit, and hard mode. More than 23,000 words are accepted as guesses. Every word played at the table is kept in **History**.
 
 ### Shouts and reactions

@@ -168,6 +168,8 @@ let dealing = false; // 洗牌中，不收輸入
 let ghostWord = '';
 let endsAt = 0;
 let nextAt = 0;
+let matchEnds = 0; // 這一場的總時間到什麼時候
+let finalFor = 0; // 已經跳過排名的那一場
 let limitMs = 0;
 let queue = Promise.resolve(); // 動畫一段一段排隊播
 
@@ -191,7 +193,7 @@ async function enter(start, text, who = null) {
   });
   session = s;
   drafts.clear();
-  seenRound = resultFor = 0;
+  seenRound = resultFor = finalFor = 0;
   typed = ''; sent = false; dealing = false;
   queue = Promise.resolve();
   try { await start(s); } catch (e) {
@@ -230,6 +232,8 @@ function onView(v) {
   const now = performance.now();
   endsAt = v.endsIn ? now + v.endsIn : 0;
   nextAt = v.nextIn ? now + v.nextIn : 0;
+  matchEnds = v.match?.span ? now + v.match.left : 0;
+  if (!v.match?.over && $('#final').open) $('#final').close();
   limitMs = v.rules.limit * 1000;
 
   if (home.hidden === false) { home.hidden = true; demoRun++; table.hidden = false; veil(null); board.clear(); }
@@ -261,6 +265,7 @@ function onView(v) {
   drawHint();
   drawPrefs();
   if ($('#river').open) drawRiver();
+  if ($('#final').open) drawFinal();
 }
 
 const byOf = (v, row) => (row.by ? v.players.find((p) => p.id === row.by)?.avatar ?? '' : '');
@@ -276,7 +281,7 @@ async function openRound(v, fresh) {
   drawKeys(v);
   dealing = false;
   drawHint();
-  if (v === view) say(t('roundStart', v.round));
+  if (v === view) say(t('roundStart', roundNo(v)));
   if (coopNow(v) && v.turn === v.me) sound.turn();
   flagTitle();
 }
@@ -357,12 +362,20 @@ function onEvent(e) {
 
 const clockText = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
+/** 這一場的第幾局。 */
+const roundNo = (v = view) => v.round - (v.match?.from ?? 0);
+const roundText = (v = view) => (v.match?.rounds ? t('matchRound', Math.min(roundNo(v), v.match.rounds), v.match.rounds) : t('round', roundNo(v)));
+
 function drawBar() {
   $('#roomBtn').hidden = session.solo;
   $('#roomCode').textContent = view.code;
-  const { rules, round, phase, streak } = view;
+  const { rules, phase, streak } = view;
   const left = endsAt ? Math.max(0, endsAt - performance.now()) : 0;
-  const parts = phase === 'lobby' ? [t('waitingSeats')] : [t('round', round), t(session.solo ? 'practice' : rules.mode), t(POOL_NAMES[rules.pool])];
+  const parts = phase === 'lobby' ? [t('waitingSeats')] : [roundText(), t(session.solo ? 'practice' : rules.mode), t(POOL_NAMES[rules.pool])];
+  if (matchEnds && phase !== 'lobby' && !view.match.over) {
+    const min = Math.ceil((matchEnds - performance.now()) / 60_000);
+    parts.splice(1, 0, min > 0 ? t('matchLeft', min) : t('lastRound'));
+  }
   if (rules.hard && phase !== 'lobby') parts.push(t('hardTag'));
   if (coopNow() && streak > 1) parts.push(t('teamStreak', streak));
   if (session.solo && meIn().tai) parts.push(t('total', meIn().tai));
@@ -378,7 +391,7 @@ function drawBar() {
 
 setInterval(() => {
   if (!view || !session) return;
-  if (endsAt) drawBar();
+  if (endsAt || matchEnds) drawBar();
   const count = $('#count');
   if (count) count.textContent = nextAt ? String(Math.max(0, Math.ceil((nextAt - performance.now()) / 1000))) : '';
 }, 250);
@@ -678,14 +691,16 @@ function drawDock(v) {
 }
 
 function drawResult(v, box) {
-  const key = `${v.round}/${v.notice ?? ''}/${v.settings.auto}`;
+  const done = Boolean(v.match?.over);
+  const host = v.me === v.hostId;
+  const key = `${v.round}/${v.notice ?? ''}/${v.settings.auto}/${done}/${host}`;
   if (box.dataset.round !== key) {
     box.dataset.round = key;
     const me = meIn(v);
     const side = coopNow(v) ? v.team : me;
     const n = side?.rows.length ?? 0;
     const win = side?.done === 'win';
-    const canNext = v.settings.auto || v.me === v.hostId;
+    const canNext = done ? host : v.settings.auto || host;
     let title = win ? t('hands')[n - 1] : t(v.rules.mode !== 'coop' && v.players.some((p) => p.done === 'win') ? 'youMissed' : 'noWin');
     if (v.notice === 'takeover') title = t('newHost', v.players.find((p) => p.id === v.hostId)?.name);
     const mean = h('p', { class: 'mean' });
@@ -697,9 +712,15 @@ function drawResult(v, box) {
         mean,
         h('p', { class: 'waiting', id: 'readyText' })),
       h('div', { class: 'acts' },
-        canNext && v.notice !== 'takeover' && h('button', { type: 'button', class: 'btn btn-main', id: 'nextBtn', onclick: () => session.send({ t: 'ready' }) }, `${t('next')} `, v.settings.auto && h('b', { id: 'count' })),
+        canNext && (done || v.notice !== 'takeover') && h('button', { type: 'button', class: 'btn btn-main', id: 'nextBtn', onclick: () => session.send({ t: 'ready' }) }, done ? t('newMatch') : `${t('next')} `, !done && v.settings.auto && h('b', { id: 'count' })),
+        done && h('button', { type: 'button', class: 'link', onclick: () => showFinal() }, t('standings')),
         n > 0 && v.notice !== 'takeover' && h('button', { type: 'button', class: 'link', onclick: () => copy(resultText(v), t('resultCopied')) }, t('copyResult'))));
-    if (v.notice === 'takeover') mean.textContent = t('newHostNote');
+    if (v.notice === 'takeover' && !done) mean.textContent = t('newHostNote');
+    if (done && finalFor !== v.round) {
+      finalFor = v.round;
+      // 先讓大家看一下最後一個謎底，再跳排名
+      setTimeout(() => { if (view?.match?.over && view.round === v.round && !document.querySelector('dialog[open]')) { showFinal(); sound.win(); } }, 2200);
+    }
     if (v.answer) {
       answer.forEach((el, i) => { setTile(el, v.answer[i]); move(el, [{ transform: 'translateY(26px) rotate(8deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: i * 60, fill: 'backwards', easing: 'cubic-bezier(.2,.9,.3,1.2)' }); });
       meaning(v.answer).then((m) => mean.replaceChildren(m));
@@ -713,15 +734,39 @@ function drawResult(v, box) {
   const ready = v.players.filter((p) => p.online && p.ready).length;
   const total = v.players.filter((p) => p.online).length;
   $('#nextBtn')?.classList.toggle('on', Boolean(meIn(v)?.ready));
-  const canNext = v.settings.auto || v.me === v.hostId;
-  $('#readyText').textContent = !canNext ? t('waitHostNext') : v.settings.auto && total > 1 && ready ? t('readyCount', ready, total) : '';
+  const canNext = v.settings.auto || host;
+  $('#readyText').textContent = done ? (host ? '' : t('waitHostMatch')) : !canNext ? t('waitHostNext') : v.settings.auto && total > 1 && ready ? t('readyCount', ready, total) : '';
+}
+
+/** 打完一場的排名。台數一樣就並列。 */
+function showFinal() {
+  drawFinal();
+  if (!$('#final').open) $('#final').showModal();
+}
+
+function drawFinal() {
+  const v = view;
+  const total = roundNo(v);
+  const host = amHost();
+  const coop = v.rules.mode === 'coop';
+  const list = [...v.players].sort((a, b) => b.tai - a.tai || b.wins - a.wins);
+  const rank = (p) => 1 + list.filter((x) => x.tai > p.tai).length;
+  $('#finalBody').replaceChildren(
+    coop ? h('p', { class: 'final-team' }, t('finalTeam', v.match.wins, total)) : '',
+    h('ol', { class: 'final' }, list.map((p) => h('li', { class: [p.id === v.me && 'me', !coop && p.tai > 0 && rank(p) === 1 && 'top'].filter(Boolean).join(' ') },
+      coop || session.solo ? '' : h('b', { class: 'rank' }, String(rank(p))),
+      face(p.avatar),
+      h('span', { class: 'final-name' }, p.name, coop ? '' : h('small', {}, t('finalRow', p.wins, total))),
+      h('b', {}, t('finalScore', p.tai))))),
+    h('p', { class: 'fine' }, host ? t('finalNote') : t('waitHostMatch')),
+    host ? h('button', { type: 'button', class: 'btn btn-main', onclick: () => session.send({ t: 'ready' }) }, t('newMatch')) : '');
 }
 
 function resultText(v) {
   const rows = myRows(v);
   const win = rows.at(-1)?.m === 'ggggg';
   const box = prefs.contrast ? { g: '🟧', y: '🟦', x: '⬛' } : { g: '🟥', y: '🟦', x: '⬛' };
-  return [t('resultText', v.round, win ? t('hands')[rows.length - 1] : t('noWin'), `${win ? rows.length : 'X'}/${ROWS}`),
+  return [t('resultText', roundNo(v), win ? t('hands')[rows.length - 1] : t('noWin'), `${win ? rows.length : 'X'}/${ROWS}`),
     ...rows.map((r) => [...r.m].map((c) => box[c]).join('')), ...(v.code ? [inviteUrl()] : [])].join('\n');
 }
 
@@ -752,6 +797,8 @@ const OPTIONS = [
   ['mode', 'optMode', [['race', 'race'], ['coop', 'coop']]],
   ['pool', 'optPool', [['easy', 'easy'], ['normal', 'normal'], ['hard', 'hard']]],
   ['limit', 'optLimit', [[0, 'noLimit'], [120, 'minutes', 2], [180, 'minutes', 3], [300, 'minutes', 5]]],
+  ['rounds', 'optRounds', [[0, 'noLimit'], [4, 'count', 4], [8, 'count', 8], [16, 'count', 16]]],
+  ['span', 'optSpan', [[0, 'noLimit'], [900, 'minutes', 15], [1800, 'minutes', 30], [3600, 'minutes', 60]]],
   ['hard', 'optHard', [[false, 'off'], [true, 'on']]],
   ['auto', 'optAuto', [[true, 'autoOn'], [false, 'autoOff']]],
 ];
@@ -797,6 +844,7 @@ function drawPrefs() {
     $('#tablePrefs').replaceChildren(
       h('h3', {}, t(host ? 'tableRulesHost' : 'tableRulesGuest')),
       tablePrefs.opts.el,
+      h('p', { class: 'fine match-note' }, t('matchNote')),
       host && playing ? h('div', { class: 'host-acts' }, h('button', { type: 'button', class: 'chip', onclick: () => { session.send({ t: 'endround' }); $('#prefs').close(); } }, t('endEarly'))) : '');
   }
   tablePrefs.opts.sync();
@@ -923,6 +971,7 @@ function changeLang(next) {
   drawPrefs();
   if (view.phase === 'lobby') drawLobby();
   if ($('#river').open) drawRiver();
+  if ($('#final').open) drawFinal();
   enqueue(() => { drawSeats(view); drawDock(view); if (view.phase !== 'lobby') drawKeys(view); });
 }
 

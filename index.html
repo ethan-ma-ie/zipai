@@ -115,6 +115,8 @@
     <dt data-t="race">各猜各的</dt><dd data-t="helpRace">大家猜同一個字，看得到彼此翻出的顏色，看不到字母。最先猜中的人多 2 台。</dd>
     <dt data-t="coop">合力猜</dt><dd data-t="helpCoop">共用一副牌面，輪流猜，打字時大家都看得到。</dd>
   </dl>
+  <h3 data-t="helpMatchTitle">一場怎麼算</h3>
+  <p data-t="helpMatch">猜一個單字是一局。</p>
   <h3 data-t="helpHands">幾次猜中，就是什麼牌</h3>
   <ol class="hands" id="hands"></ol>
   <p class="fine" data-t="helpKeys">實體鍵盤可以直接打字，Enter 送出，數字 1 到 6 喊話。中文輸入法開著也能打。</p>
@@ -126,6 +128,12 @@
   <section id="tablePrefs"></section>
   <h3 data-t="onlyYou">只影響你的畫面</h3>
   <div id="myPrefs"></div>
+</dialog>
+
+<dialog id="final" aria-labelledby="finalTitle">
+  <form method="dialog"><button class="close" data-t="close">關閉</button></form>
+  <h2 id="finalTitle" data-t="finalTitle">這場打完了</h2>
+  <div id="finalBody"></div>
 </dialog>
 
 <dialog id="river" aria-labelledby="riverTitle">

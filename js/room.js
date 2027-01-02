@@ -24,8 +24,12 @@ export const HANDS = [
   { tai: 1 }, // 海底撈月
 ];
 
-export const DEFAULT_SETTINGS = { mode: 'race', pool: 'easy', limit: 0, hard: false, auto: true };
+export const DEFAULT_SETTINGS = { mode: 'race', pool: 'easy', limit: 0, hard: false, auto: true, rounds: 0, span: 0 };
 export const LIMITS = [0, 120, 180, 300];
+// 一場打多長：局數（4 局一圈、16 局一將）和總時間（秒），先到的先結束；都是 0 就一直打下去
+export const ROUNDS = [0, 4, 8, 16];
+export const SPANS = [0, 900, 1800, 3600];
+const newMatch = (from = 0) => ({ from, rounds: 0, span: 0, endsAt: 0, wins: 0, over: false });
 
 export function cleanSettings(raw, base = DEFAULT_SETTINGS) {
   const s = { ...base, ...(raw && typeof raw === 'object' ? raw : {}) };
@@ -35,6 +39,8 @@ export function cleanSettings(raw, base = DEFAULT_SETTINGS) {
     limit: LIMITS.includes(s.limit) ? s.limit : 0,
     hard: Boolean(s.hard),
     auto: Boolean(s.auto),
+    rounds: ROUNDS.includes(s.rounds) ? s.rounds : 0,
+    span: SPANS.includes(s.span) ? s.span : 0,
   };
 }
 
@@ -90,6 +96,7 @@ export class Room {
       team: { rows: [], done: null, gained: 0 },
       turn: null,
       streak: 0,
+      match: newMatch(), // 這一場：第 from + 1 局開始
       history: [],
       used: [],
       notice: null,
@@ -101,8 +108,8 @@ export class Room {
   // ── 存檔與接手 ────────────────────────────────────────────
 
   toJSON() {
-    const { code, hostId, settings, rules, phase, round, answer, endsAt, nextAt, players, team, turn, streak, history, used, notice } = this;
-    return { code, hostId, settings, rules, phase, round, answer, endsAt, nextAt, players, team, turn, streak, history, used, notice };
+    const { code, hostId, settings, rules, phase, round, answer, endsAt, nextAt, players, team, turn, streak, match, history, used, notice } = this;
+    return { code, hostId, settings, rules, phase, round, answer, endsAt, nextAt, players, team, turn, streak, match, history, used, notice };
   }
 
   /** 從完整存檔復原（莊家重新整理，或離開前把整桌交給下一位）。 */
@@ -116,7 +123,7 @@ export class Room {
   /** 莊家突然斷線時，由其他玩家手上的畫面資料接手。謎底沒人知道，所以這局作廢、分數保留。 */
   static takeOver(view, hostId, env = {}) {
     const room = new Room({ code: view.code, hostId, settings: view.settings, ...env });
-    room.players = view.players.map((p) => ({ ...room.#seat(p), tai: p.tai, streak: p.streak, goneAt: room.now(), online: false }));
+    room.players = view.players.map((p) => ({ ...room.#seat(p), tai: p.tai, wins: p.wins ?? 0, streak: p.streak, goneAt: room.now(), online: false }));
     room.history = view.history;
     room.used = view.history.map((h) => h.w);
     room.streak = view.streak;
@@ -126,13 +133,18 @@ export class Room {
       room.notice = 'takeover';
       room.nextAt = room.now() + 6000;
     }
+    if (view.match) {
+      const { left, ...match } = view.match;
+      room.match = { ...match, endsAt: match.span ? room.now() + left : 0 };
+      if (match.over) room.nextAt = 0;
+    }
     return room;
   }
 
   // ── 玩家進出 ──────────────────────────────────────────────
 
   #seat({ id, name, avatar }) {
-    return { id, name: cleanName(name), avatar, online: true, goneAt: 0, tai: 0, streak: 0, rows: [], done: null, gained: 0, first: false, ready: false };
+    return { id, name: cleanName(name), avatar, online: true, goneAt: 0, tai: 0, wins: 0, streak: 0, rows: [], done: null, gained: 0, first: false, ready: false };
   }
 
   #freeAvatar(wanted, selfId) {
@@ -217,7 +229,8 @@ export class Room {
         return;
       case 'ready':
         if (this.phase !== 'result') return;
-        if (host && !this.settings.auto) return this.start();
+        if (host && (!this.settings.auto || this.match.over)) return this.start();
+        if (this.match.over) return; // 新的一場由莊家開
         p.ready = true;
         this.#startIfReady();
         return this.onChange();
@@ -270,6 +283,7 @@ export class Room {
         p.first = this.players.length > 1 && !this.players.some((o) => o !== p && o.done === 'win');
         p.gained = tai + (p.first ? FIRST_BONUS : 0);
         p.tai += p.gained;
+        p.wins += 1;
       }
     } else if (side.rows.length >= ROWS) {
       side.done = 'lose';
@@ -307,6 +321,9 @@ export class Room {
     const now = this.now();
     this.players = this.players.filter((p) => p.online || now - p.goneAt < GONE_AFTER);
     this.rules = { ...this.settings };
+    const { rounds, span } = this.rules;
+    if (!this.match.from && !this.round) Object.assign(this.match, { rounds, span, endsAt: span ? now + span * 1000 : 0 });
+    else if (this.match.over || this.match.rounds !== rounds || this.match.span !== span) this.#newMatch(now);
     this.round += 1;
     this.answer = this.#draw();
     this.phase = 'playing';
@@ -318,6 +335,14 @@ export class Room {
     const online = this.online;
     this.turn = this.rules.mode === 'coop' && online.length ? online[(this.round - 1) % online.length].id : null;
     this.onChange();
+  }
+
+  /** 打完一場，或改了一場的長度：分數歸零，重新算局數。 */
+  #newMatch(now) {
+    const { rounds, span } = this.rules;
+    this.match = { ...newMatch(this.round), rounds, span, endsAt: span ? now + span * 1000 : 0 };
+    this.streak = 0;
+    for (const p of this.players) Object.assign(p, { tai: 0, wins: 0, streak: 0 });
   }
 
   /** 抽一個這桌還沒出過的字。整個字庫都出完了才會重複。 */
@@ -343,6 +368,7 @@ export class Room {
     if (coop) {
       this.team.done ??= 'lose';
       this.streak = this.team.done === 'win' ? this.streak + 1 : 0;
+      if (this.team.done === 'win') this.match.wins += 1;
       if (this.team.done === 'win') for (const p of this.online) { p.gained = this.team.gained; p.tai += p.gained; }
     } else {
       for (const p of this.players) {
@@ -360,18 +386,20 @@ export class Room {
     this.history = this.history.slice(-HISTORY_MAX);
     this.phase = 'result';
     this.endsAt = 0;
+    const { match } = this;
+    match.over = Boolean((match.rounds && this.round - match.from >= match.rounds) || (match.endsAt && this.now() >= match.endsAt));
     this.#syncNext(true);
     this.onChange();
   }
 
   #syncNext(reset = false) {
     if (this.phase !== 'result') return;
-    if (!this.settings.auto) this.nextAt = 0;
+    if (!this.settings.auto || this.match.over) this.nextAt = 0;
     else if (reset || !this.nextAt) this.nextAt = this.now() + NEXT_DELAY;
   }
 
   #startIfReady() {
-    if (this.notice !== 'takeover' && this.online.length && this.online.every((p) => p.ready)) this.start();
+    if (this.notice !== 'takeover' && !this.match.over && this.online.length && this.online.every((p) => p.ready)) this.start();
   }
 
   /** 由連線層定時呼叫，處理時間到、自動開下一局，以及真的不回來的人。 */
@@ -405,13 +433,14 @@ export class Room {
       turn: this.turn,
       team: this.team,
       streak: this.streak,
+      match: { from: this.match.from, rounds: this.match.rounds, span: this.match.span, wins: this.match.wins, over: this.match.over, left: this.match.endsAt ? Math.max(0, this.match.endsAt - now) : 0 },
       notice: this.notice,
       endsIn: this.endsAt ? Math.max(0, this.endsAt - now) : 0,
       nextIn: this.nextAt ? Math.max(0, this.nextAt - now) : 0,
       answer: over ? this.answer : null,
       history: this.history,
       players: this.players.map((p) => ({
-        id: p.id, name: p.name, avatar: p.avatar, online: p.online, tai: p.tai, streak: p.streak,
+        id: p.id, name: p.name, avatar: p.avatar, online: p.online, tai: p.tai, wins: p.wins, streak: p.streak,
         done: p.done, gained: p.gained, first: p.first, ready: p.ready,
         rows: p.rows.map((r) => (reveal || p.id === id ? { w: r.w, m: r.m } : { m: r.m })),
       })),
