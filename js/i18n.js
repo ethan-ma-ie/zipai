@@ -132,6 +132,8 @@ export const TEXT = {
     passNext: '讓下一位',
     skip: '跳過這位',
     chances: (n) => `還有 ${n} 次機會`,
+    sending: '送出中，等莊家回覆…',
+    sayOffline: '連線中斷，重新連上後再送一次',
     giveUp: '放棄這局',
     giveUpSure: '確定放棄？',
 
@@ -347,6 +349,8 @@ export const TEXT = {
     passNext: 'Pass',
     skip: 'Skip player',
     chances: (n) => `${plural(n, 'guess', 'guesses')} left`,
+    sending: 'Sending, waiting for the host…',
+    sayOffline: 'Connection lost. Send it again once you are back.',
     giveUp: 'Give up',
     giveUpSure: 'Really give up?',
 

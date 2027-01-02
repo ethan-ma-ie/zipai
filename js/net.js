@@ -105,9 +105,12 @@ export class Session {
 
   // ── 對外動作 ──────────────────────────────────────────────
 
+  /** 回傳有沒有送出去（斷線中就是沒有）。 */
   send(msg) {
     if (this.role === 'host') this.room.handle(this.me.id, msg);
     else if (this.conn?.open) this.conn.send(msg);
+    else return false;
+    return true;
   }
 
   kick(id) {

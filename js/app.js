@@ -343,6 +343,7 @@ function onEvent(e) {
     case 'reject':
       sent = null;
       refuse(e);
+      drawHint();
       break;
     case 'typing':
       if (e.id === view?.me || !coopNow() || view.turn !== e.id) return;
@@ -355,7 +356,7 @@ function onEvent(e) {
       seats.get(e.id)?.showDraft();
       break;
     case 'shout': shoutAt(e.id, t('shouts')[e.k]); break;
-    case 'say': shoutAt(e.id, e.text); break;
+    case 'say': if (e.id === view?.me) unsaid = ''; shoutAt(e.id, e.text); break;
     case 'emote': if (EMOTES[e.k]) shoutAt(e.id, t('emotes')[e.k], emoteImg(e.k)); break;
     case 'nosay': sayRefused(e.why); break;
     case 'joined': if (e.id !== view?.me && view) { toast(t('satDown', e.name)); sound.shout(); } break;
@@ -399,7 +400,10 @@ setInterval(() => {
   if (!view || !session) return;
   if (endsAt || matchEnds) drawBar();
   // 送出的字可能剛好遇到斷線而沒送到。等不到回覆就再送一次，莊家會略過重複的
-  if (sent && view.phase === 'playing' && performance.now() - sent.at > RESEND_AFTER) sendGuess();
+  if (sent && view.phase === 'playing') {
+    if (performance.now() - sent.at > RESEND_AFTER) sendGuess();
+    drawHint();
+  }
   const count = $('#count');
   if (count) count.textContent = nextAt ? String(Math.max(0, Math.ceil((nextAt - performance.now()) / 1000))) : '';
 }, 250);
@@ -481,7 +485,7 @@ class Seat {
   #gain(n) {
     const tag = h('span', { class: 'gain' }, t('gain', n));
     this.el.append(tag);
-    move(tag, [{ transform: 'translateY(16px) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.2 }, { transform: 'translateY(-4px)', opacity: 1, offset: 0.75 }, { transform: 'translateY(-20px)', opacity: 0 }], { duration: 2000, easing: 'ease-out' }).then(() => tag.remove());
+    move(tag, [{ transform: 'translateY(16px) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.2 }, { transform: 'translateY(-4px)', opacity: 1, offset: 0.75 }, { transform: 'translateY(-20px)', opacity: 0 }], { duration: 2000, easing: 'ease-out', keep: true }).then(() => tag.remove());
     move(this.pic, [{ transform: 'none' }, { transform: 'translateY(-10px) rotate(-6deg)' }, { transform: 'none' }], 420);
   }
 
@@ -492,7 +496,7 @@ class Seat {
     // 靠近畫面邊緣的座位，泡泡往內推，才不會被切掉
     const r = b.getBoundingClientRect();
     b.style.marginLeft = `${Math.max(0, 8 - r.left) - Math.max(0, r.right - innerWidth + 8)}px`;
-    move(b, [{ transform: 'scale(.3) rotate(-8deg)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: 0.09 }, { transform: 'none', offset: 0.14 }, { transform: 'none', opacity: 1, offset: 0.88 }, { transform: 'translateY(-8px)', opacity: 0 }], 2400 + (img ? 600 : [...text].length * 90)).then(() => b.remove());
+    move(b, [{ transform: 'scale(.3) rotate(-8deg)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: 0.09 }, { transform: 'none', offset: 0.14 }, { transform: 'none', opacity: 1, offset: 0.88 }, { transform: 'translateY(-8px)', opacity: 0 }], { duration: 2400 + (img ? 600 : [...text].length * 90), keep: true }).then(() => b.remove());
   }
 }
 
@@ -588,7 +592,7 @@ function submit() {
   const rows = myRows();
   const error = guessError(typed, rows, view.rules.hard);
   if (error) return refuse(error);
-  sent = { round: view.round, row: rows.length, w: typed, at: 0 };
+  sent = { round: view.round, row: rows.length, w: typed, since: performance.now(), at: 0 };
   sendGuess();
 }
 
@@ -620,6 +624,7 @@ addEventListener('keydown', (e) => {
   let k = e.key;
   // 注音或其他中文輸入法開著時，key 會是 Process 或注音符號，改看實體按鍵
   if (!/^[a-z]$/i.test(k) && /^Key[A-Z]$/.test(e.code)) k = e.code[3];
+  else if (/^(Enter|NumpadEnter|Backspace)$/.test(e.code)) k = e.code.replace('Numpad', '');
   if (/^[a-z]$/i.test(k)) {
     k = k.toLowerCase();
     // 關掉對話框後焦點會回到按鈕上；開始打字就放掉，不然 Enter 會按到那顆按鈕而不是送出
@@ -662,6 +667,7 @@ function drawHint() {
     text = t('chances', ROWS - myRows().length);
     act = performance.now() < sureUntil ? t('giveUpSure') : t('giveUp');
   }
+  if (playing && sent && performance.now() - sent.since > 1000) text = t('sending');
   p.textContent = text;
   b.hidden = !act;
   b.textContent = act;
@@ -675,11 +681,15 @@ function hintAction() {
   setTimeout(() => { if (view) drawHint(); }, 3050);
 }
 
+let toastTimer = 0;
+/** 顯示與否只看 class 和計時器，不靠動畫，掉幀或關掉動畫時也一定看得到。 */
 function toast(text) {
   const el = $('#toast');
   el.textContent = text;
-  el.getAnimations().forEach((a) => a.cancel());
-  move(el, [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none', offset: 0.08 }, { opacity: 1, transform: 'none', offset: 0.88 }, { opacity: 0, transform: 'translateY(-6px)' }], 1900);
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2000);
+  move(el, [{ transform: 'translateY(-10px)' }, { transform: 'none' }], 150);
 }
 
 // ── 下方：鍵盤、等別人、結算 ──────────────────────────────────
@@ -938,6 +948,7 @@ function drawText() {
   $('#lang').lang = t('htmlLang') === 'en' ? 'zh-Hant-TW' : 'en';
 }
 
+let unsaid = ''; // 剛送出的那句話
 function setupShouts() {
   const send = (msg) => { session.send(msg); toggleShouts(false); };
   const input = h('input', { type: 'text', id: 'sayText', maxLength: SAY_MAX * 2, autocomplete: 'off', enterKeyHint: 'send', 'aria-label': t('sayLabel'), placeholder: t('sayPlaceholder') });
@@ -948,8 +959,10 @@ function setupShouts() {
     const text = cleanSay(input.value);
     if (!text) return input.focus();
     if (isNG(text)) { sayRefused('ng'); return input.select(); }
+    unsaid = text;
     input.value = '';
-    send({ t: 'say', text });
+    if (!session.send({ t: 'say', text })) { input.value = text; toast(t('sayOffline')); return; }
+    toggleShouts(false);
   };
   $('#shouts').replaceChildren(
     form,
@@ -963,6 +976,8 @@ function sayRefused(why) {
   if (!text) return;
   toast(text);
   sound.bad();
+  if (unsaid && !$('#sayText').value) $('#sayText').value = unsaid; // 被退回來的話留著，不用重打
+  unsaid = '';
 }
 
 /** 換語言：不用重新整理，連線與牌局都不受影響。 */

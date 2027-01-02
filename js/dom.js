@@ -21,8 +21,9 @@ export const wait = (ms) => new Promise((r) => setTimeout(r, still() ? 0 : ms));
 
 /** element.animate 的包裝。一定會在預定時間內結束：動畫被瀏覽器暫停或掉幀時，時間一到就直接跳到最後的樣子，不會卡在半路。 */
 export function move(el, frames, opts) {
-  const o = typeof opts === 'number' ? { duration: opts } : { ...opts };
-  if (still()) { o.duration = 1; o.delay = 0; }
+  // keep：這段是要讓人讀的字（提示、喊話），減少動態時也要停留一樣久，不然等於沒出現
+  const { keep = false, ...o } = typeof opts === 'number' ? { duration: opts } : opts;
+  if (keep ? document.hidden : still()) { o.duration = 1; o.delay = 0; }
   const limit = o.duration + (o.delay ?? 0) + 120;
   const anim = el.animate(frames, o);
   const timer = setTimeout(() => anim.finish(), limit);
