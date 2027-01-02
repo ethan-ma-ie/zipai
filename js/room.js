@@ -214,7 +214,7 @@ export class Room {
     if (!p || !msg) return;
     const host = id === this.hostId;
     switch (msg.t) {
-      case 'guess': return this.#guess(p, msg.w);
+      case 'guess': return this.#guess(p, msg);
       case 'typing':
         if (this.#isTurn(p) && /^[a-z]{0,5}$/.test(msg.w)) this.onEvent(null, { t: 'typing', id, w: msg.w });
         return;
@@ -263,8 +263,11 @@ export class Room {
 
   #isTurn(p) { return this.phase === 'playing' && this.rules.mode === 'coop' && this.turn === p.id && !this.team.done; }
 
-  #guess(p, w) {
+  #guess(p, { w, round, row }) {
     const coop = this.rules.mode === 'coop';
+    // 沒收到回覆的人會重送；已經收過的那一次，或上一局才送到的，就不再處理
+    if (Number.isInteger(round) && round !== this.round) return;
+    if (Number.isInteger(row) && row !== (coop ? this.team : p).rows.length) return;
     if (this.phase !== 'playing') return this.onEvent(p.id, { t: 'reject', why: 'over' });
     if (coop && !this.#isTurn(p)) return this.onEvent(p.id, { t: 'reject', why: 'turn' });
     if (!coop && p.done) return this.onEvent(p.id, { t: 'reject', why: 'over' });

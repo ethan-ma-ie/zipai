@@ -163,7 +163,8 @@ let view = null; // 最新的牌桌狀態
 let seenRound = 0; // 已經排進動畫的局數
 let resultFor = 0; // 已經播過結算的局數
 let typed = '';
-let sent = false; // 已送出、還在等莊家回覆
+let sent = null; // 已送出、還在等莊家回覆的那個字：{ round, row, w, at }
+let resync = false; // 剛重新連上，要把自己打到一半的進度再告訴莊家一次
 let dealing = false; // 洗牌中，不收輸入
 let ghostWord = '';
 let endsAt = 0;
@@ -187,14 +188,14 @@ async function enter(start, text, who = null) {
   const s = new Session(me, {
     view: (v) => { if (session === s) onView(v); },
     event: (e) => { if (session === s) onEvent(e); },
-    status: (st) => { if (session === s) veil(st === 'recovering' ? t('recovering') : null); },
+    status: (st) => { if (session !== s) return; if (st === 'recovering') resync = true; veil(st === 'recovering' ? t('recovering') : null); },
     closed: (why) => { if (session === s) goHome(WHY[why] ?? 'whyLeft'); },
     save: (data) => { if (session === s) store.set('zp.session', { ...data, me }, sessionStorage); },
   });
   session = s;
   drafts.clear();
   seenRound = resultFor = finalFor = 0;
-  typed = ''; sent = false; dealing = false;
+  typed = ''; sent = null; dealing = false; resync = false;
   queue = Promise.resolve();
   try { await start(s); } catch (e) {
     if (session !== s) return;
@@ -244,21 +245,25 @@ function onView(v) {
   $('#lobby').hidden = v.phase !== 'lobby';
   drawBar();
 
+  // 換莊家後會用同樣的局數重打一次，所以不能只看局數有沒有變
+  if (v.phase !== 'playing' || (prev && myRows(v).length < myRows(prev).length)) seenRound = 0;
   if (v.phase === 'playing' && v.round !== seenRound) {
     const fresh = Boolean(prev) || myRows(v).length === 0;
     seenRound = v.round;
-    typed = ''; ghostWord = ''; sent = false;
+    typed = ''; ghostWord = ''; sent = null;
+    drafts.clear();
     dealing = fresh;
     enqueue(() => openRound(v, fresh));
   } else if (!prev && v.phase === 'result') {
     enqueue(() => { board.clear(); myRows(v).forEach((r, i) => board.put(i, r.w, r.m, byOf(v, r))); drawKeys(v); });
   }
-  if (sent && myRows(v).length > sent - 1) { sent = false; typed = ''; }
+  if (sent && myRows(v).length > sent.row) { sent = null; typed = ''; }
   if (coopNow(v) && prev && prev.turn !== v.turn) { ghostWord = ''; typed = v.turn === v.me ? typed : ''; }
 
   if (v.phase === 'lobby') drawLobby();
   // 重新整理後打到一半的字沒了，別人畫面上的格數也要歸零
-  if (!prev && v.phase === 'playing' && !coopNow(v) && !session.solo) session.send({ t: 'draft', n: 0 });
+  if ((!prev || resync) && canType() && !session.solo) sendDraft();
+  resync = false;
   enqueue(() => syncRows(v));
   enqueue(() => drawSeats(v));
   enqueue(() => drawDock(v));
@@ -336,7 +341,7 @@ async function celebrate(v, row) {
 function onEvent(e) {
   switch (e.t) {
     case 'reject':
-      sent = false;
+      sent = null;
       refuse(e);
       break;
     case 'typing':
@@ -345,6 +350,7 @@ function onEvent(e) {
       if (!dealing) board.type(myRows().length, e.w, true);
       break;
     case 'draft':
+      if (e.id === view?.me) break; // 自己的格數打字當下就畫了，不用等莊家傳回來
       drafts.set(e.id, e);
       seats.get(e.id)?.showDraft();
       break;
@@ -392,6 +398,8 @@ function drawBar() {
 setInterval(() => {
   if (!view || !session) return;
   if (endsAt || matchEnds) drawBar();
+  // 送出的字可能剛好遇到斷線而沒送到。等不到回覆就再送一次，莊家會略過重複的
+  if (sent && view.phase === 'playing' && performance.now() - sent.at > RESEND_AFTER) sendGuess();
   const count = $('#count');
   if (count) count.textContent = nextAt ? String(Math.max(0, Math.ceil((nextAt - performance.now()) / 1000))) : '';
 }, 250);
@@ -451,7 +459,7 @@ class Seat {
     this.showDraft();
   }
 
-  /** 正在打的那一排：打了幾格就亮幾格，下一格是游標。 */
+  /** 正在打的那一排：打了幾格就亮幾格。直接亮、直接暗，不做動畫，才不會一直閃。 */
   showDraft() {
     if (!this.last) return;
     const { p, v } = this.last;
@@ -463,10 +471,7 @@ class Seat {
     const n = fresh ? d.n : 0;
     this.cells.forEach((c, i) => {
       const at = i - row * LEN;
-      const on = active && at >= 0 && at < n;
-      if (on && !c.classList.contains('typed')) move(c, [{ transform: 'scale(.4)' }, { transform: 'scale(1.2)', offset: 0.6 }, { transform: 'none' }], 130);
-      c.classList.toggle('typed', on);
-      c.classList.toggle('caret', active && at === n && n < LEN);
+      c.classList.toggle('typed', active && at >= 0 && at < n);
       c.classList.toggle('cur', active && at >= 0 && at < LEN);
     });
     const state = n ? t('drafting', n) : seatState(p, v);
@@ -568,15 +573,30 @@ function press(k) {
   if (k === 'Enter') return submit();
   if (k === 'Backspace') { if (!typed) return; typed = typed.slice(0, -1); sound.back(); } else { if (typed.length >= LEN) return; typed += k; sound.key(); }
   board.type(row, typed);
-  session.send(coopNow() ? { t: 'typing', w: typed } : { t: 'draft', n: typed.length });
+  sendDraft();
+}
+
+/** 告訴大家自己打到哪裡。 */
+function sendDraft() {
+  if (coopNow()) return session.send({ t: 'typing', w: typed });
+  drafts.set(view.me, { round: view.round, row: myRows().length, n: typed.length });
+  seats.get(view.me)?.showDraft();
+  session.send({ t: 'draft', n: typed.length });
 }
 
 function submit() {
   const rows = myRows();
   const error = guessError(typed, rows, view.rules.hard);
   if (error) return refuse(error);
-  sent = rows.length + 1;
-  session.send({ t: 'guess', w: typed });
+  sent = { round: view.round, row: rows.length, w: typed, at: 0 };
+  sendGuess();
+}
+
+const RESEND_AFTER = 2500;
+function sendGuess() {
+  const { round, row, w } = sent;
+  sent.at = performance.now();
+  session.send({ t: 'guess', w, round, row });
 }
 
 function refuse({ why, at, ch }) {

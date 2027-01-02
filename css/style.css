@@ -217,8 +217,6 @@ ol, ul { list-style: none; }
 .mini i { aspect-ratio: 1 / .92; border-radius: 3px; background: rgb(0 0 0 / .17); font: 800 12px/1 var(--f-tile); text-transform: uppercase; display: grid; place-items: center; }
 .mini i[data-m='g'] { background: var(--hit); color: var(--hit-ink); } .mini i[data-m='y'] { background: var(--near); color: var(--near-ink); } .mini i[data-m='x'] { background: var(--miss); color: var(--miss-ink); }
 .mini i.typed { background: var(--ivory); box-shadow: 0 1px 0 var(--ivory-lo); }
-.mini i.caret { box-shadow: inset 0 0 0 1.5px var(--soft); animation: caret 1s steps(2, jump-none) infinite; }
-@keyframes caret { to { box-shadow: inset 0 0 0 1.5px transparent; } }
 .seat .kick { position: absolute; right: 0; bottom: 0; font-size: .8125rem; color: var(--soft); padding: 4px; opacity: 0; }
 .seat:hover .kick, .kick:focus-visible { opacity: 1; }
 .seat.empty { color: var(--soft); font-weight: 700; font-size: .9375rem; }

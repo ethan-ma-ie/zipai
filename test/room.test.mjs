@@ -230,3 +230,17 @@ test('亂七八糟的訊息不會弄壞牌桌', () => {
   room.join({ id: 'X', name: '\u0000  很長很長很長很長很長很長很長\n', avatar: '<b>' });
   assert.ok(room.find('X').name.length <= 12);
 });
+
+test('重送的猜測只算一次，上一局才送到的不算', () => {
+  const { room, events } = table();
+  deal(room);
+  const first = { t: 'guess', w: 'about', round: room.round, row: 0 };
+  room.handle('A', first);
+  room.handle('A', first);
+  assert.equal(room.find('A').rows.length, 1);
+  assert.equal(events.filter((e) => e.t === 'reject').length, 0);
+  room.handle('A', { t: 'guess', w: 'light', round: room.round - 1, row: 1 });
+  assert.equal(room.find('A').rows.length, 1);
+  room.handle('A', { t: 'guess', w: 'light' }); // 舊版玩家不帶局數
+  assert.equal(room.find('A').rows.length, 2);
+});

@@ -6,8 +6,8 @@ import { Room } from './room.js';
 import { PEER_OPTIONS, ROOM_PREFIX } from './config.js';
 
 const PROTOCOL = 1;
-const BEAT_EVERY = 4000;
-const DEAD_AFTER = 15_000;
+const BEAT_EVERY = 3000;
+const DEAD_AFTER = 10_000;
 const RECOVER_FOR = 90_000; // 要比配對伺服器清掉失聯房號的時間（約 60 秒）久
 const HOST_GRACE = 2500; // 莊家可能只是重新整理，先等一下再搶位子
 

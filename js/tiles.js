@@ -71,7 +71,7 @@ export class Board {
       const now = t.querySelector('b').textContent;
       if (next === now) return;
       setTile(t, next);
-      if (next) move(bodyOf(t), [{ transform: 'translateY(-32%) scale(1.14)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 110, easing: 'cubic-bezier(.5,0,.9,.5)' });
+      if (next) move(bodyOf(t), [{ transform: 'translateY(-10%)' }, { transform: 'none' }], { duration: 90, easing: 'ease-out' });
     });
   }
 

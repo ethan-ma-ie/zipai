@@ -19,15 +19,14 @@ export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const still = () => calm.matches || document.hidden;
 export const wait = (ms) => new Promise((r) => setTimeout(r, still() ? 0 : ms));
 
-/** element.animate 的包裝。一定會在預定時間內結束，不會因為動畫被瀏覽器暫停而卡住後面的流程。 */
+/** element.animate 的包裝。一定會在預定時間內結束：動畫被瀏覽器暫停或掉幀時，時間一到就直接跳到最後的樣子，不會卡在半路。 */
 export function move(el, frames, opts) {
   const o = typeof opts === 'number' ? { duration: opts } : { ...opts };
   if (still()) { o.duration = 1; o.delay = 0; }
   const limit = o.duration + (o.delay ?? 0) + 120;
-  return Promise.race([
-    el.animate(frames, o).finished.catch(() => {}),
-    new Promise((r) => setTimeout(r, limit)),
-  ]);
+  const anim = el.animate(frames, o);
+  const timer = setTimeout(() => anim.finish(), limit);
+  return anim.finished.catch(() => {}).finally(() => clearTimeout(timer));
 }
 
 export const store = {
