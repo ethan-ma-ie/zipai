@@ -7,7 +7,7 @@ import { POOLS } from '../data/words.js';
 
 test('NG 字：髒話、歧視、性字眼和變形寫法都擋', () => {
   for (const s of ['幹', '幹！！', '幹你娘', '幹 你 娘', '幹.你.娘', '操你媽', '草泥馬', '他媽的', '媽的', '雞掰', '機掰啦', 'G8', '智障喔', '腦殘', '傻逼', '煞筆', '婊子',
-    '你去死', '去死啦', '強姦', '支那', '黑鬼', '做愛', 'ㄍㄋㄋ', 'fuck', 'FUCK you', 'ｆｕｃｋ', 'f u c k', 'f.u.c.k', 'f*ck', 'fuuuuck', 'fck', 'motherfucker', 'sh1t', '$hit', 'shit!', 'bullshit',
+    '你去死', '去死啦', '強姦', '支那', '黑鬼', '做愛', '打手槍', '打飛機', '死媽', 'ㄍㄋㄋ', 'fuck', 'FUCK you', 'ｆｕｃｋ', 'f u c k', 'f.u.c.k', 'f*ck', 'fuuuuck', 'fck', 'motherfucker', 'sh1t', '$hit', 'shit!', 'bullshit',
     'b!tch', 'nigger', 'n1gga', 'faggot', 'asshole', 'a$$hole', 'pussy', 'kys', 'kill yourself', 'go die', 'cnm', 'fu\u200bck', 'fúck', '你是bitch吧']) {
     assert.equal(isNG(s), true, s);
   }
@@ -15,7 +15,7 @@ test('NG 字：髒話、歧視、性字眼和變形寫法都擋', () => {
 
 test('NG 字：正常的話不誤擋', () => {
   for (const s of ['幹嘛', '你在幹嘛', '幹得好', '好能幹', '樹幹', '若干', '操作一下', '體操', '早操', '媽媽的手機', '他媽的生日', '巴士', '計程車機場', '低能量', '懶得猜', '死角', '回去', '死定了', '笑死',
-    '性交流', '老二來了', '加油', '三小時', '好屌', '靠北', '白癡喔', '笨蛋', '贏你啦', '做愛心', '基本上', '草泥', '你媽來了', '考試去死背單字', '飛機八點到', '炸雞八塊',
+    '性交流', '老二來了', '加油', '三小時', '好屌', '靠北', '白癡喔', '笨蛋', '贏你啦', '做愛心', '基本上', '草泥', '你媽來了', '考試去死背單字', '飛機八點到', '打手機', '打飛機票', '操你的心', '死媽寶', '做愛吃的', '炸雞八塊',
     'class', 'Scunthorpe', 'rapper rapped', 'grape', 'therapist', 'snigger', 'cocktail', 'peacock', 'Dickens', 'assassin', 'pass', 'hello', 'nice one!', 'wtf', 'damn', 'gg', '5 more', '1 2 3', 'I a m', 'shiitake', 'document', 'title', 'hancock', '11:45', 'no!!!']) {
     assert.equal(isNG(s), false, s);
   }
